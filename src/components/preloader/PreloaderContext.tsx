@@ -20,13 +20,21 @@ interface PreloaderState {
   isDone: boolean;
   /** Called by <Preloader> when it finishes. */
   markDone: () => void;
+  /** While true the page under the overlay is inert and aria-busy (see <PreloaderShield>). */
+  locked: boolean;
+  setLocked: (locked: boolean) => void;
 }
 
 /*
  * Outside a <PreloaderProvider> (e.g. the dev routes) there is no preloader, so everything is
  * "done" from the start.
  */
-const PreloaderContext = createContext<PreloaderState>({ isDone: true, markDone: () => {} });
+const PreloaderContext = createContext<PreloaderState>({
+  isDone: true,
+  markDone: () => {},
+  locked: false,
+  setLocked: () => {},
+});
 
 let doneOnce = false;
 
@@ -37,6 +45,9 @@ export function isPreloaderDone(): boolean {
 
 export function PreloaderProvider({ children }: { children: ReactNode }) {
   const [isDone, setIsDone] = useState(doneOnce);
+  // Starts false on the server and on hydration (so the HTML matches, and the page stays usable
+  // without JS); <Preloader> locks it once it takes over.
+  const [locked, setLocked] = useState(false);
 
   const markDone = useCallback(() => {
     if (doneOnce) return;
@@ -45,8 +56,31 @@ export function PreloaderProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new CustomEvent(PRELOADER_DONE_EVENT));
   }, []);
 
-  const value = useMemo(() => ({ isDone, markDone }), [isDone, markDone]);
+  const value = useMemo(
+    () => ({ isDone, markDone, locked, setLocked }),
+    [isDone, markDone, locked],
+  );
   return <PreloaderContext.Provider value={value}>{children}</PreloaderContext.Provider>;
+}
+
+/**
+ * Wraps the page under the overlay. While the preloader plays, the page is `inert` (keyboard focus
+ * stays on "Skip intro") and `aria-busy`. React owns these attributes, so hydration never sees
+ * HTML changed behind its back. `display: contents` keeps the layout as if the wrapper were not
+ * there.
+ */
+export function PreloaderShield({ children }: { children: ReactNode }) {
+  const { locked } = useContext(PreloaderContext);
+  return (
+    <div
+      className="contents"
+      data-preloader-shield=""
+      inert={locked}
+      aria-busy={locked || undefined}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** Whether the preloader has finished. */

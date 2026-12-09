@@ -24,7 +24,7 @@ const T = {
   /** Delay between petals; the last of 24 starts at bloom + 23 × this. Bloom ends ≈ 2.35s. */
   petalEach: 0.05,
   coreDuration: 0.6,
-  /** Ring and counter appear; the core starts turning. */
+  /** The progress ring appears; the core starts turning. */
   core: 0.6,
   wordmark: 2.25,
   charDuration: 0.45,
@@ -45,19 +45,18 @@ const LATE_HYDRATION_MS = 1800;
 
 type Phase = 'intro' | 'done';
 
-/** Freeze the page under the overlay; returns the undo. */
-function lockPage(): () => void {
+/**
+ * Freeze the page under the overlay; returns the undo. Scrolling stops here; <PreloaderShield>
+ * makes the page inert and aria-busy through React state.
+ */
+function lockPage(setLocked: (locked: boolean) => void): () => void {
   const html = document.documentElement;
-  const main = document.querySelector('main');
   const previousOverflow = html.style.overflow;
   html.style.overflow = 'hidden';
-  main?.setAttribute('aria-busy', 'true');
-  // Keep keyboard focus in the overlay (Skip intro) while it covers the page.
-  main?.setAttribute('inert', '');
+  setLocked(true);
   return () => {
     html.style.overflow = previousOverflow;
-    main?.removeAttribute('aria-busy');
-    main?.removeAttribute('inert');
+    setLocked(false);
   };
 }
 
@@ -74,7 +73,7 @@ function focusMain() {
  *
  *   0.0–0.8   cupped hands draw on
  *   0.5–2.35  24 petals bloom in a spiral from 12 o'clock; the violet core pops in
- *   0.6 →     core spokes turn; the ring and counter follow real loading progress
+ *   0.6 →     core spokes turn; the ring follows real loading progress
  *   2.25–3.0  wordmark rises, "Since 2011" fades in
  *   3.0–4.0   hands part, the flower grows and its core opens into a circle that reveals the page
  *             (if loading is still running at 3s, the exit starts anyway).
@@ -84,7 +83,10 @@ function focusMain() {
  * exit at double speed. With reduced motion: a static flower for 400ms, then a 300ms fade.
  */
 export function Preloader() {
-  const { markDone } = usePreloaderControl();
+  const { markDone, setLocked } = usePreloaderControl();
+  // Set when the intro ends on its own (not skipped by late hydration): focus <main> once the
+  // shield has released the page.
+  const [focusAfterDone, setFocusAfterDone] = useState(false);
   const { lenis } = useLenis();
   // On hydration this is always 'intro', matching the server HTML.
   const [phase, setPhase] = useState<Phase>(() => (isPreloaderDone() ? 'done' : 'intro'));
@@ -104,6 +106,11 @@ export function Preloader() {
     controls.current.setProgress?.(progress);
   }, [progress]);
 
+  // Runs after the commit that removed the overlay and un-inerted the page.
+  useEffect(() => {
+    if (phase === 'done' && focusAfterDone) focusMain();
+  }, [phase, focusAfterDone]);
+
   useGSAP(
     () => {
       const root = rootRef.current;
@@ -115,7 +122,7 @@ export function Preloader() {
         if (finished) return;
         finished = true;
         unlock();
-        if (moveFocus) focusMain();
+        if (moveFocus) setFocusAfterDone(true);
         setPhase('done');
         markDone();
       };
@@ -127,7 +134,7 @@ export function Preloader() {
       }
 
       document.documentElement.classList.add('js-preloader');
-      unlock = lockPage();
+      unlock = lockPage(setLocked);
 
       /*
        * Reduced motion: CSS shows the static flower and wordmark from the first frame and fades
@@ -157,7 +164,6 @@ export function Preloader() {
       const ring = q('[data-ring]');
       const ringProgress = q('[data-ring-progress]')[0];
       const ringTip = q('[data-ring-tip]')[0];
-      const counter = q('.preloader__counter')[0];
       const wordmark = q('.preloader__wordmark');
       const title = q('.preloader__title')[0];
       const since = q('.preloader__since');
@@ -165,7 +171,7 @@ export function Preloader() {
       const coreGroup = q('[data-core]');
       const core = q('[data-core] circle')[0];
 
-      /* Real progress → ring and counter, smoothed so it never jumps (or goes backwards). */
+      /* Real progress → ring, smoothed so it never jumps (or goes backwards). */
       const shown = { value: 0 };
       let target = 0;
       let loaded = false;
@@ -176,7 +182,6 @@ export function Preloader() {
           ringTip.style.strokeDashoffset = String(RING_TIP - v);
           ringTip.style.opacity = v > 0.005 ? '1' : '0';
         }
-        if (counter) counter.textContent = String(Math.round(v * 100)).padStart(2, '0');
         if (!loaded && v >= 0.999) {
           loaded = true;
           maybeExit();
@@ -218,7 +223,7 @@ export function Preloader() {
             { scale: 1.4, transformOrigin: '50% 50%', duration: 0.7, ease: 'power2.in' },
             0,
           )
-          .to([counter, wordmark, ring, skipButton].flat(), { opacity: 0, duration: 0.4 }, 0)
+          .to([wordmark, ring, skipButton].flat(), { opacity: 0, duration: 0.4 }, 0)
           .fromTo(root, { '--r': '0%' }, { '--r': '150%', duration: 0.9, ease: 'expo.inOut' }, 0.1)
           .timeScale(speed);
       };
@@ -274,7 +279,7 @@ export function Preloader() {
           { scale: 1, opacity: 1, duration: T.coreDuration, ease: 'back.out(1.6)' },
           T.bloom,
         )
-        .to([ring, counter].flat(), { opacity: 1, duration: 0.4, ease: 'power2.out' }, T.core)
+        .to(ring, { opacity: 1, duration: 0.4, ease: 'power2.out' }, T.core)
         .call(() => void spin.play(), [], T.core)
         .set(wordmark, { opacity: 1 }, T.wordmark)
         .from(
@@ -336,9 +341,6 @@ export function Preloader() {
       </button>
       <div className="preloader__stage">
         <BloomSVG className="preloader__svg" />
-        <p className="preloader__counter text-small text-fg-muted" aria-hidden="true">
-          00
-        </p>
         <div className="preloader__wordmark" aria-hidden="true">
           <p className="preloader__title font-display font-semibold">HOTHUR FOUNDATION</p>
           <p className="preloader__since text-eyebrow">Since 2011</p>

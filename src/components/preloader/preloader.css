@@ -4,10 +4,9 @@
  * Imported by the (site) layout before anything else, so Next emits it as a render-blocking
  * stylesheet in <head>: the overlay is painted on the very first frame, before any JS runs.
  *
- * Classes on <html>, set by the inline script in PreloaderScript.tsx (before the overlay is parsed):
- *   .js               JS is available: start the bloom from its hidden state.
- * And by React on hydration:
- *   .js-preloader     GSAP has taken over: switch off the CSS-only fallback below.
+ * `@media (scripting: enabled)` starts the bloom from its hidden state when JS will animate it.
+ * React adds `.js-preloader` to <html> on hydration: GSAP has taken over, so the CSS-only
+ * fallback below is switched off.
  */
 
 /* Radius of the circular reveal, animated by GSAP. Registered so it interpolates as a percentage. */
@@ -74,11 +73,6 @@ html {
   overflow: visible;
 }
 
-.preloader__counter {
-  font-variant-numeric: tabular-nums;
-  min-height: 1.5em;
-}
-
 .preloader__wordmark {
   display: flex;
   flex-direction: column;
@@ -106,20 +100,18 @@ html {
  * Initial (hidden) state of the bloom, only when JS will animate it. Without JS the overlay shows
  * the finished flower and wordmark until the fallback fades it.
  * -------------------------------------------------------------------------------------------*/
-.js .preloader [data-hand] {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
+@media (scripting: enabled) {
+  .preloader [data-hand] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
 
-.js .preloader [data-petal],
-.js .preloader [data-core] {
-  opacity: 0;
-}
-
-.js .preloader [data-ring],
-.js .preloader__counter,
-.js .preloader__wordmark {
-  opacity: 0;
+  .preloader [data-petal],
+  .preloader [data-core],
+  .preloader [data-ring],
+  .preloader__wordmark {
+    opacity: 0;
+  }
 }
 
 .preloader [data-ring-progress],
@@ -127,13 +119,8 @@ html {
   stroke-dashoffset: 1;
 }
 
-/* Without JS there is no real progress to show. */
-html:not(.js) .preloader__counter {
-  visibility: hidden;
-}
-
 /*
- * Reduced motion: a static flower and wordmark, no bloom, no ring, no counter. The 400ms hold and
+ * Reduced motion: a static flower and wordmark, no bloom, no ring. The 400ms hold and
  * 300ms fade run in CSS from the first frame, so they never wait for hydration; JS only removes
  * the overlay afterwards.
  */
@@ -142,19 +129,20 @@ html:not(.js) .preloader__counter {
   .js-preloader .preloader {
     animation: preloader-fallback 0.3s 0.4s forwards;
   }
+}
 
-  .js .preloader [data-hand] {
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .preloader [data-hand] {
     stroke-dashoffset: 0;
   }
 
-  .js .preloader [data-petal],
-  .js .preloader [data-core],
-  .js .preloader__wordmark {
+  .preloader [data-petal],
+  .preloader [data-core],
+  .preloader__wordmark {
     opacity: 1;
   }
 
-  .js .preloader [data-ring],
-  .js .preloader__counter {
+  .preloader [data-ring] {
     display: none;
   }
 }

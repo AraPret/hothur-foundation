@@ -143,19 +143,21 @@ Rules:
 The bloom (`src/components/preloader/`) plays on every full page load (entering the site or
 refreshing; client-side navigation between pages does not replay it) and lasts exactly 4s from
 the moment JS takes over: a 3s intro that always plays to the end, then a 1s reveal. The cupped hands draw on, 24 petals bloom in a spiral, and the core
-turns while a ring shows **real** loading progress: fonts 25%, the hero's first image 50%, the hero's
+turns while a ring (no number) shows **real** loading progress: fonts 25%, the hero's first image 50%, the hero's
 WebGL scene 25%. Then the hands part and the core opens into a circle that reveals the hero.
 
 - **First frame:** the overlay is server-rendered as the first element in `<body>`, and
-  `preloader.css` is render-blocking. An inline script (`PreloaderScript`) adds `.js` to `<html>`
-  before the overlay is parsed, so the bloom starts hidden instead of flashing.
+  `preloader.css` is render-blocking. `@media (scripting: enabled)` starts the bloom from its
+  hidden state (no inline script needed); without JS the static flower shows.
 - **No JS:** a CSS animation fades the overlay out at 2s. When React hydrates it adds `.js-preloader`,
   which hands control to GSAP. If hydration arrives after 1.8s the intro is skipped.
 - **Reduced motion:** a static flower and wordmark for 400ms, then a 300ms fade, done in CSS from
   the first frame.
 - **Skip:** the "Skip intro" button (first focusable element) or Esc plays the exit at 2× speed.
 - **While it runs:** Lenis is stopped, `<html>` overflow is hidden (`scrollbar-gutter: stable`, so
-  no layout shift), and `<main>` is `aria-busy` and `inert`. Afterwards focus moves to `<main>`.
+  no layout shift), and `<PreloaderShield>` (a `display: contents` wrapper around the page, driven by
+  React state so hydration never mismatches) makes the page `aria-busy` and `inert`. Afterwards
+  focus moves to `<main>`.
 - **Hand-off:** `usePreloaderDone(callback)` runs once when the reveal finishes, or immediately
   if there was no preloader. A `preloader:done` window event also fires.
 - **Hero contract:** the hero's first image is rendered with next/image `preload`,

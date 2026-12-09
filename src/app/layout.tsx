@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    // The preloader's inline script adds the `js` class to <html> before hydration.
+    // The preloader locks scrolling (style) and adds `js-preloader` to <html> before hydration.
     <html lang="en-IN" className={cn('dark h-full', fontVariables)} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <TooltipProvider>{children}</TooltipProvider>
