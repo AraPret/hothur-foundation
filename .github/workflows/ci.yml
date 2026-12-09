@@ -29,6 +29,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Contrast
+        run: pnpm check:contrast
+
       - name: Lint
         run: pnpm lint
 

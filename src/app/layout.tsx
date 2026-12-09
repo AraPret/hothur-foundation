@@ -1,25 +1,22 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
 
+import { fontVariables } from '@/lib/fonts';
 import { defaultMetadata } from '@/lib/seo';
+import { cn } from '@/lib/utils';
 
-import './globals.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
+import '@/styles/globals.css';
 
 export const metadata: Metadata = defaultMetadata;
 
+export const viewport: Viewport = {
+  // The site is dark-first, so the browser chrome is always Ink-Navy.
+  themeColor: '#070B1F',
+  colorScheme: 'dark',
+};
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en-IN" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en-IN" className={cn('dark h-full', fontVariables)}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

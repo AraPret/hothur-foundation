@@ -1,0 +1,418 @@
+/*
+ * Hothur Foundation design system — "Tricolour at Night" (master plan §3).
+ * Dark Ink-Navy canvas lit by saffron, ivory and green, with Chakra blue/violet accents.
+ *
+ * Layers:
+ *   1. Brand constants        — identical in every theme (:root)
+ *   2. Theme tokens           — light (:root, [data-theme='light']) / dark (.dark, [data-theme='dark'])
+ *   3. shadcn/ui mapping      — re-declared on every theme scope so nested sections re-resolve
+ *   4. Tailwind theme         — utilities (bg-bg, text-fg, rounded-card, shadow-card, …)
+ *   5. Custom utilities       — type scale, gradients, layout, grain, glow
+ *
+ * The default theme is dark (<html class="dark">). Wrap any section in data-theme="light" to
+ * switch it to the ivory palette; data-theme="dark" switches back.
+ *
+ * CONTRAST RULE: #FF9933 (--brand-saffron, and --saffron-bright in light mode) must NEVER be used
+ * for text on light backgrounds (≈2.0:1). Use --saffron (text-saffron), which is #C2410C in light
+ * mode. `pnpm check:contrast` enforces the text pairs below.
+ */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* `dark:` variant follows the nearest theme scope, not just <html class="dark">. */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='light'], [data-theme='light'] *)));
+
+/* -------------------------------------------------------------------------------------------------
+ * 1. Brand constants (never change with theme) + motion tokens (§7.2)
+ * -----------------------------------------------------------------------------------------------*/
+:root {
+  --brand-saffron: #ff9933;
+  --brand-ivory: #faf7f0;
+  --brand-green: #138808;
+  --brand-navy: #070b1f;
+  --brand-chakra: #1e2a8a;
+  --brand-violet: #7b6fc0;
+
+  /* Motion — keep in sync with src/lib/motion-tokens.ts */
+  --duration-instant: 120ms;
+  --duration-fast: 200ms;
+  --duration-base: 400ms;
+  --duration-slow: 700ms;
+  --duration-cinematic: 1200ms;
+  --spring-stiffness: 260;
+  --spring-damping: 24;
+  --stagger-letters: 40ms;
+  --stagger-words: 80ms;
+  --stagger-cards: 100ms;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * 2. Theme tokens (§3.2)
+ * -----------------------------------------------------------------------------------------------*/
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf7f0;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f1ece1;
+  --fg: #0b1026;
+  --fg-muted: #4a5068;
+  --saffron: #c2410c;
+  --saffron-bright: #ff9933;
+  /* §3.2 specifies #138808, which is 4.31:1 on --bg (fails AA). Darkened minimally for text;
+     the flag green stays available as --brand-green. */
+  --green: #117c07;
+  --chakra: #1e2a8a;
+  --violet: #5b4fb0;
+  --border: #e4ddcf;
+  --danger: #b42318;
+
+  /* Elevation: soft navy shadows on light. */
+  --elev-card: 0 10px 30px -12px rgb(11 16 38 / 0.18);
+  --glow-inner: 0 0 #0000;
+}
+
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070b1f;
+  --bg-elevated: #0e1433;
+  --bg-sunken: #050817;
+  --fg: #f5f2ea;
+  --fg-muted: #a9aec4;
+  --saffron: #ff9933;
+  --saffron-bright: #ffb25c;
+  --green: #4ade80;
+  --chakra: #6b7cff;
+  --violet: #9b8fe8;
+  --border: #1d2550;
+  --danger: #f97066;
+
+  /* Elevation: no drop shadow on navy — 1px border + inner glow instead. */
+  --elev-card: 0 0 #0000;
+  --glow-inner:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.06), inset 0 0 40px -16px rgb(107 124 255 / 0.35);
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * 3. shadcn/ui mapping. Custom properties resolve var() where they are declared, so this block is
+ *    repeated on every theme scope; otherwise a light section inside the dark page would inherit
+ *    the already-resolved dark values.
+ * -----------------------------------------------------------------------------------------------*/
+:root,
+.dark,
+[data-theme] {
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--bg-elevated);
+  --card-foreground: var(--fg);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--fg);
+  /* Bright saffron in both themes: navy text on it is 9.2:1. (Navy on light --saffron #C2410C is
+     only 3.8:1.) Do not use text-primary on light backgrounds — use text-saffron. */
+  --primary: var(--brand-saffron);
+  --primary-foreground: var(--brand-navy);
+  --secondary: color-mix(in oklab, var(--fg) 8%, var(--bg));
+  --secondary-foreground: var(--fg);
+  --muted: var(--bg-sunken);
+  --muted-foreground: var(--fg-muted);
+  --accent: color-mix(in oklab, var(--fg) 6%, var(--bg));
+  --accent-foreground: var(--fg);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--chakra);
+  --chart-1: var(--saffron);
+  --chart-2: var(--green);
+  --chart-3: var(--chakra);
+  --chart-4: var(--violet);
+  --chart-5: var(--saffron-bright);
+  --sidebar: var(--bg-elevated);
+  --sidebar-foreground: var(--fg);
+  --sidebar-primary: var(--brand-saffron);
+  --sidebar-primary-foreground: var(--brand-navy);
+  --sidebar-accent: color-mix(in oklab, var(--fg) 6%, var(--bg-elevated));
+  --sidebar-accent-foreground: var(--fg);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--chakra);
+  --radius: 10px;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * 4. Tailwind theme
+ * -----------------------------------------------------------------------------------------------*/
+@theme {
+  /* Breakpoints: sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536 (px) */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  /* Radii → rounded-input / rounded-card / rounded-panel / rounded-pill */
+  --radius-input: 6px;
+  --radius-card: 14px;
+  --radius-panel: 28px;
+  --radius-pill: 999px;
+
+  /* Easings → ease-out-expo / ease-in-out-quart */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@theme inline {
+  /* Fonts — next/font variables are set on <html> by src/lib/fonts.ts */
+  --font-display: var(--font-clash), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Brand tokens */
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-sunken: var(--bg-sunken);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-saffron: var(--saffron);
+  --color-saffron-bright: var(--saffron-bright);
+  --color-green: var(--green);
+  --color-chakra: var(--chakra);
+  --color-violet: var(--violet);
+  --color-danger: var(--danger);
+  --color-border: var(--border);
+  --color-brand-saffron: var(--brand-saffron);
+  --color-brand-ivory: var(--brand-ivory);
+  --color-brand-green: var(--brand-green);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-chakra: var(--brand-chakra);
+  --color-brand-violet: var(--brand-violet);
+
+  /* Elevation — adapts per theme (none on dark) */
+  --shadow-card: var(--elev-card);
+
+  /* shadcn/ui */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* shadcn components use rounded-md for inputs and rounded-xl for cards. */
+  --radius-sm: 4px;
+  --radius-md: 6px; /* = --radius-input */
+  --radius-lg: var(--radius);
+  --radius-xl: 14px; /* = --radius-card */
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * 5. Custom utilities
+ * -----------------------------------------------------------------------------------------------*/
+
+/* Type scale (§3.3) */
+@utility text-display-xl {
+  font-family: --theme(--font-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+@utility text-display-l {
+  font-family: --theme(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+@utility text-h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+@utility text-h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+@utility text-h3 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+@utility text-h4 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+@utility text-body-l {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+@utility text-body {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+@utility text-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+@utility text-eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--saffron);
+}
+
+/* Gradients */
+@utility bg-grad-tricolour {
+  background-image: linear-gradient(
+    90deg,
+    var(--brand-saffron) 0%,
+    var(--brand-ivory) 50%,
+    var(--brand-green) 100%
+  );
+}
+@utility bg-grad-dawn {
+  /* Saffron glow rising from the bottom edge, 25% opacity → transparent */
+  background-image: radial-gradient(
+    120% 80% at 50% 100%,
+    rgb(255 153 51 / 0.25) 0%,
+    transparent 70%
+  );
+}
+@utility bg-grad-chakra {
+  /* Closes back on the first stop so the conic seam is invisible. */
+  background-image: conic-gradient(from 0deg, #1e2a8a, #6b7cff, #9b8fe8, #1e2a8a);
+}
+
+/* Layout */
+@utility section-y {
+  padding-block: 4rem;
+  @variant md {
+    padding-block: 6rem;
+  }
+  @variant xl {
+    padding-block: clamp(8rem, 10vw, 10rem);
+  }
+}
+@utility container-site {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+  @variant xl {
+    padding-inline: 4rem;
+  }
+}
+
+/* Elevation: dark-mode inner glow. Composes with shadow-* / ring-* utilities; no-op in light. */
+@utility glow-inner {
+  --tw-inset-shadow: var(--glow-inner);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+/* Film-grain overlay. Sits above the element's content; never intercepts pointer events. */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Base
+ * -----------------------------------------------------------------------------------------------*/
+@layer base {
+  html {
+    /* 16px by default, while still honouring the user's browser font-size setting. */
+    font-size: 100%;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    @apply bg-bg font-sans text-body text-fg antialiased;
+  }
+
+  /* Theme-scoped sections paint their own canvas. */
+  [data-theme] {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: --theme(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--brand-saffron);
+    color: var(--brand-navy);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--chakra);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

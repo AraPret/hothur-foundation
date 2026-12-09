@@ -44,29 +44,55 @@ pnpm dev           # http://localhost:3000
 
 ## Scripts
 
-| Script           | What it does                                  |
-| ---------------- | --------------------------------------------- |
-| `pnpm dev`       | Start the dev server (Turbopack)              |
-| `pnpm build`     | Production build                              |
-| `pnpm start`     | Serve the production build                    |
-| `pnpm lint`      | ESLint                                        |
-| `pnpm typecheck` | `next typegen` (route types) + `tsc --noEmit` |
-| `pnpm format`    | Prettier write (`format:check` to verify)     |
-| `pnpm test`      | Vitest unit tests (`test:watch` for watch)    |
-| `pnpm e2e`       | Playwright e2e tests (starts the dev server)  |
+| Script                | What it does                                             |
+| --------------------- | -------------------------------------------------------- |
+| `pnpm dev`            | Start the dev server (Turbopack)                         |
+| `pnpm build`          | Production build                                         |
+| `pnpm start`          | Serve the production build                               |
+| `pnpm lint`           | ESLint                                                   |
+| `pnpm typecheck`      | `next typegen` (route types) + `tsc --noEmit`            |
+| `pnpm check:contrast` | WCAG contrast check of the colour tokens (fails < 4.5:1) |
+| `pnpm format`         | Prettier write (`format:check` to verify)                |
+| `pnpm test`           | Vitest unit tests (`test:watch` for watch)               |
+| `pnpm e2e`            | Playwright e2e tests (starts the dev server)             |
 
 First-time e2e setup: `pnpm exec playwright install chromium`.
 
 A Husky pre-commit hook runs ESLint `--fix` and Prettier on staged files. CI
-(`.github/workflows/ci.yml`) runs install → typecheck → lint → test → build on every push and PR.
+(`.github/workflows/ci.yml`) runs install → typecheck → contrast → lint → test → build on every push and PR.
+
+## Design system
+
+"Tricolour at Night" (master plan §3): a dark Ink-Navy canvas lit by saffron, ivory and green, with
+Chakra blue/violet accents. All tokens live in `src/styles/globals.css`; preview them at
+[/design-system](http://localhost:3000/design-system).
+
+- **Themes:** dark is the default (`<html class="dark">`). Wrap a section in `data-theme="light"`
+  for the ivory palette (`data-theme="dark"` switches back). shadcn variables are re-resolved in
+  every scope, so components inherit the right colours automatically.
+- **Colour utilities:** `bg-bg`, `bg-elevated`, `bg-sunken`, `text-fg`, `text-fg-muted`,
+  `text-saffron`, `text-green`, `text-chakra`, `text-violet`, `border-border`, `bg-brand-*`.
+- **Type:** `text-display-xl`, `text-display-l`, `text-h1`…`text-h4`, `text-body-l`, `text-body`,
+  `text-small`, `text-eyebrow`. Fonts: `font-display` (Clash Display), `font-sans` (Inter),
+  `font-serif` (Fraunces italic).
+- **Layout and surface:** `container-site`, `section-y`, `rounded-input|card|panel|pill`,
+  `bg-grad-tricolour|dawn|chakra`, `grain`. For cards use `border shadow-card glow-inner`: a navy
+  drop shadow on light, an inner glow (and no shadow) on dark.
+- **Motion:** CSS variables `--duration-*`, `--stagger-*`, `ease-out-expo` / `ease-in-out-quart`;
+  the same values for GSAP/Motion come from `src/lib/motion-tokens.ts`. Reduced motion is respected
+  globally.
+
+> **Contrast rule:** never use `#FF9933` (`--brand-saffron`, `bg-primary`, or `--saffron-bright` in
+> light mode) for **text** on light backgrounds: it is ≈2.0:1. Use `text-saffron`, which is #C2410C
+> on light. `pnpm check:contrast` enforces the text pairs in both themes.
 
 ## Folder structure
 
 ```
 src/
   app/
-    layout.tsx            Root <html>/<body>, fonts, global metadata
-    globals.css           Tailwind v4 + shadcn theme tokens
+    layout.tsx            Root <html class="dark">/<body>, fonts, global metadata
+    (dev)/design-system/  Token preview page (noindex)
     (site)/
       layout.tsx          Site chrome (header/footer/providers)
       template.tsx        Per-navigation wrapper (page transitions)
@@ -90,14 +116,19 @@ src/
     gsap.ts               GSAP + plugin registration (import gsap from here)
     lenis.ts              Lenis smooth-scroll options
     seo.ts                Site metadata helpers
+    fonts.ts              next/font setup (Clash Display, Inter, Fraunces)
+    motion-tokens.ts      Durations, easings, spring, stagger (mirrors CSS vars)
   hooks/                  Custom React hooks
   content/                Static content / copy
-  styles/                 Additional stylesheets
+  styles/globals.css      Design tokens, Tailwind theme, type scale, utilities
+  fonts/                  Self-hosted Clash Display WOFF2 files
 public/
   brand/                  Logos, favicons
   images/                 Static images
 tests/
   unit/                   Vitest tests
   e2e/                    Playwright tests
+scripts/
+  check-contrast.ts       WCAG contrast check (run by CI)
 docs/                     Project documentation (master plan)
 ```

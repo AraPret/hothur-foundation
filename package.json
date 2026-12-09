@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.18.0",
   "engines": {
-    "node": ">=22 <23"
+    "node": ">=22.18 <23"
   },
   "scripts": {
     "dev": "next dev",
@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
+    "check:contrast": "node scripts/check-contrast.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
