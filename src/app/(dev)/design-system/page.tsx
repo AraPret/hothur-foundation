@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 
+import { Section as ThemeSection } from '@/components/ui/section';
 import { duration, ease, gsapEase, spring, stagger } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
+import { BrandShowcase, ComponentShowcase } from './brand-showcase';
+import { ShadcnShowcase } from './shadcn-showcase';
 import { TokenValue } from './token-value';
 
 export const metadata: Metadata = {
@@ -279,7 +282,39 @@ export default function DesignSystemPage() {
             {JSON.stringify({ duration, ease, gsapEase, spring, stagger }, null, 2)}
           </pre>
         </Section>
+
+        <Section title="Brand motifs">
+          <BrandShowcase />
+        </Section>
       </div>
+
+      <ThemeSection theme="dark" padding="md" aria-labelledby="components-dark" id="buttons">
+        <h2 id="components-dark" className="mb-10 text-h2">
+          Components · dark Section
+        </h2>
+        <ComponentShowcase />
+      </ThemeSection>
+
+      <ThemeSection theme="light" padding="md" aria-labelledby="components-light">
+        <h2 id="components-light" className="mb-10 text-h2">
+          Components · light Section
+        </h2>
+        <ComponentShowcase />
+      </ThemeSection>
+
+      <ThemeSection theme="sunken" padding="md" aria-labelledby="shadcn-dark">
+        <h2 id="shadcn-dark" className="mb-10 text-h2">
+          shadcn/ui · sunken (dark) Section
+        </h2>
+        <ShadcnShowcase scope="dark" />
+      </ThemeSection>
+
+      <ThemeSection theme="light" padding="md" aria-labelledby="shadcn-light">
+        <h2 id="shadcn-light" className="mb-10 text-h2">
+          shadcn/ui · light Section
+        </h2>
+        <ShadcnShowcase scope="light" />
+      </ThemeSection>
     </main>
   );
 }

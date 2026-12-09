@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { fontVariables } from '@/lib/fonts';
 import { defaultMetadata } from '@/lib/seo';
 import { cn } from '@/lib/utils';
@@ -17,7 +19,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en-IN" className={cn('dark h-full', fontVariables)}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <TooltipProvider>{children}</TooltipProvider>
+        <Toaster />
+      </body>
     </html>
   );
 }

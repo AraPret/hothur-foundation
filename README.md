@@ -44,17 +44,18 @@ pnpm dev           # http://localhost:3000
 
 ## Scripts
 
-| Script                | What it does                                             |
-| --------------------- | -------------------------------------------------------- |
-| `pnpm dev`            | Start the dev server (Turbopack)                         |
-| `pnpm build`          | Production build                                         |
-| `pnpm start`          | Serve the production build                               |
-| `pnpm lint`           | ESLint                                                   |
-| `pnpm typecheck`      | `next typegen` (route types) + `tsc --noEmit`            |
-| `pnpm check:contrast` | WCAG contrast check of the colour tokens (fails < 4.5:1) |
-| `pnpm format`         | Prettier write (`format:check` to verify)                |
-| `pnpm test`           | Vitest unit tests (`test:watch` for watch)               |
-| `pnpm e2e`            | Playwright e2e tests (starts the dev server)             |
+| Script                | What it does                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm dev`            | Start the dev server (Turbopack)                                                    |
+| `pnpm build`          | Production build                                                                    |
+| `pnpm start`          | Serve the production build                                                          |
+| `pnpm lint`           | ESLint                                                                              |
+| `pnpm typecheck`      | `next typegen` (route types) + `tsc --noEmit`                                       |
+| `pnpm logo`           | Trim `brand/hothur-logo-source.png` → logo PNG + favicons (`--placeholder` to fake) |
+| `pnpm check:contrast` | WCAG contrast check of the colour tokens (fails < 4.5:1)                            |
+| `pnpm format`         | Prettier write (`format:check` to verify)                                           |
+| `pnpm test`           | Vitest unit tests (`test:watch` for watch)                                          |
+| `pnpm e2e`            | Playwright e2e tests (starts the dev server)                                        |
 
 First-time e2e setup: `pnpm exec playwright install chromium`.
 
@@ -86,6 +87,25 @@ Chakra blue/violet accents. All tokens live in `src/styles/globals.css`; preview
 > light mode) for **text** on light backgrounds: it is ≈2.0:1. Use `text-saffron`, which is #C2410C
 > on light. `pnpm check:contrast` enforces the text pairs in both themes.
 
+### Components
+
+- **Button** (`@/components/ui/button`): variants `primary | secondary | ghost | link | pill | destructive`,
+  sizes `sm | md | lg` (plus `icon`). Wrap a Next `<Link>` with `asChild`. `loading` swaps the
+  `icon` for the ChakraSpinner, sets `aria-busy` and ignores clicks while keeping focus.
+- **Section** sets `data-theme` (`dark | light | sunken`), so everything inside re-themes,
+  including dialogs, popovers, selects and tooltips, which render in a portal. Pair it with
+  **SectionHeading** (`eyebrow`, stacked `title` lines, `highlight`, `description`, `action`).
+- **Card** has `interactive` for the hover lift. **Badge** adds `saffron | green | chakra | violet | outline`.
+- **Brand motifs** live in `src/components/brand`. `ChakraFlower` exposes `petalRef` / `coreRef` and
+  `data-petal` / `data-band` for GSAP. `CuppedHands` paths use `pathLength="1"`, ready for a
+  stroke-dashoffset draw-on.
+- Use `<Icon icon={Heart} />` for lucide icons, which defaults to a 1.5px stroke.
+- Generated shadcn files import `cn` from `@/lib/utils` (not the `cn` package), so the
+  design-system classes merge correctly. Keep that when adding more components.
+
+> **Logo:** the current `public/brand/hothur-logo.png` and favicons are **placeholders** rendered from
+> the chakra flower. Add the real logo as `brand/hothur-logo-source.png` and run `pnpm logo`.
+
 ## Folder structure
 
 ```
@@ -98,7 +118,8 @@ src/
       template.tsx        Per-navigation wrapper (page transitions)
       page.tsx            Home
   components/
-    ui/                   shadcn/ui primitives
+    ui/                   shadcn/ui primitives (brand-themed) + Button, Section, SectionHeading,
+                          Container, Icon
     layout/               Header, footer, nav
     preloader/            Intro preloader
     transitions/          Route transitions
@@ -109,7 +130,8 @@ src/
     gallery/              Galleries / carousels
     donate/               Donation UI
     motion/               Reusable motion primitives
-    brand/                Logo, brand marks
+    brand/                ChakraFlower, CuppedHands, Logo, ChakraSpinner, TricolourLine, Grain
+      icons/              Programme category icons (chakra-flower style)
   lib/
     sanity/               Sanity client, queries, image helpers
     utils.ts              cn() and small helpers
@@ -130,5 +152,6 @@ tests/
   e2e/                    Playwright tests
 scripts/
   check-contrast.ts       WCAG contrast check (run by CI)
+  trim-logo.ts            Logo trim + favicon/icon export (`pnpm logo`)
 docs/                     Project documentation (master plan)
 ```

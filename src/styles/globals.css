@@ -120,7 +120,8 @@
   --accent: color-mix(in oklab, var(--fg) 6%, var(--bg));
   --accent-foreground: var(--fg);
   --destructive: var(--danger);
-  --input: var(--border);
+  /* Form-control boundaries need 3:1 against the canvas (WCAG 1.4.11); --border is decorative only. */
+  --input: color-mix(in oklab, var(--fg) 45%, var(--bg));
   --ring: var(--chakra);
   --chart-1: var(--saffron);
   --chart-2: var(--green);
@@ -158,6 +159,15 @@
   /* Easings → ease-out-expo / ease-in-out-quart */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Animations → animate-reveal-x */
+  --animate-reveal-x: reveal-x 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes reveal-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 @theme inline {
