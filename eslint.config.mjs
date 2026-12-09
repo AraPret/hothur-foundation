@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     'playwright-report/**',
     'test-results/**',
     'coverage/**',
+    // The Sanity Studio is a standalone package with its own type-check (see README).
+    'studio/**',
   ]),
 ]);
 

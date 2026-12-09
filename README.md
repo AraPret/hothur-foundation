@@ -35,27 +35,28 @@ pnpm dev           # http://localhost:3000
 
 ### Environment variables
 
-| Variable                        | Purpose                                        |
-| ------------------------------- | ---------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`          | Canonical site URL (metadataBase, OG, sitemap) |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID                              |
-| `NEXT_PUBLIC_SANITY_DATASET`    | Sanity dataset (e.g. `production`)             |
-| `SANITY_API_READ_TOKEN`         | Server-only token for draft/preview reads      |
+| Variable                        | Purpose                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`          | Canonical site URL (metadataBase, OG, sitemap)                            |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project ID. Leave empty to use the local content in `src/content/` |
+| `NEXT_PUBLIC_SANITY_DATASET`    | Sanity dataset (e.g. `production`)                                        |
+| `SANITY_API_READ_TOKEN`         | Server-only token for draft/preview reads                                 |
 
 ## Scripts
 
-| Script                | What it does                                                                        |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm dev`            | Start the dev server (Turbopack)                                                    |
-| `pnpm build`          | Production build                                                                    |
-| `pnpm start`          | Serve the production build                                                          |
-| `pnpm lint`           | ESLint                                                                              |
-| `pnpm typecheck`      | `next typegen` (route types) + `tsc --noEmit`                                       |
-| `pnpm logo`           | Trim `brand/hothur-logo-source.png` → logo PNG + favicons (`--placeholder` to fake) |
-| `pnpm check:contrast` | WCAG contrast check of the colour tokens (fails < 4.5:1)                            |
-| `pnpm format`         | Prettier write (`format:check` to verify)                                           |
-| `pnpm test`           | Vitest unit tests (`test:watch` for watch)                                          |
-| `pnpm e2e`            | Playwright e2e tests (starts the dev server)                                        |
+| Script                | What it does                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`            | Start the dev server (Turbopack)                                                                                               |
+| `pnpm build`          | Production build                                                                                                               |
+| `pnpm start`          | Serve the production build                                                                                                     |
+| `pnpm lint`           | ESLint                                                                                                                         |
+| `pnpm typecheck`      | `next typegen` (route types) + `tsc --noEmit`                                                                                  |
+| `pnpm logo`           | Trim `brand/hothur-logo-source.png` → logo PNG + favicons (`--placeholder` to fake)                                            |
+| `pnpm check:contrast` | WCAG contrast check of the colour tokens (fails < 4.5:1)                                                                       |
+| `pnpm content:audit`  | Lists every TODO, placeholder, fact to verify and missing photo consent in `src/content` (`--strict` exits 1 while any remain) |
+| `pnpm format`         | Prettier write (`format:check` to verify)                                                                                      |
+| `pnpm test`           | Vitest unit tests (`test:watch` for watch)                                                                                     |
+| `pnpm e2e`            | Playwright e2e tests (starts the dev server)                                                                                   |
 
 First-time e2e setup: `pnpm exec playwright install chromium`.
 
@@ -137,6 +138,52 @@ Rules:
 > **Logo:** the current `public/brand/hothur-logo.png` and favicons are **placeholders** rendered from
 > the chakra flower. Add the real logo as `brand/hothur-logo-source.png` and run `pnpm logo`.
 
+## Content (master plan §1, §10)
+
+Pages get content only through `src/lib/content.ts`: `getSiteSettings()`, `getHeroSlides()`,
+`getCauses()`, `getInitiatives()`, `getLeaders()`, `getLatestProgrammes(n)`, `getAwards()`,
+`getPress()`, `getAlbums()`, `getPartners()`, `getAraLumiere()`, `getTestimonials()`.
+
+- **Without Sanity** (`NEXT_PUBLIC_SANITY_PROJECT_ID` empty) they return the typed local files in
+  `src/content/`. The site builds and runs with no credentials.
+- **With Sanity** they run the GROQ queries in `src/lib/sanity/queries.ts`, which project documents
+  into the same types (`src/content/types.ts`). Results are cached with `'use cache'` and the
+  `sanity` cache tag, so a Sanity webhook can call `revalidateTag('sanity')`.
+
+Rules for content:
+
+- Copy is the legacy site's wording, kept verbatim. Only spelling and typing errors are fixed, and
+  each fix is logged in [docs/CONTENT_FIXES.md](docs/CONTENT_FIXES.md).
+- **Never invent** quotes, testimonials, statistics or programme titles. Mark gaps with `todo('…')`,
+  `placeholder: true` or `needsVerification: true` plus a `note`.
+- Every image has alt text. Photos of identifiable people carry `consent: false` until written
+  consent is recorded. Survivors are never shown without it.
+- Run `pnpm content:audit` to see everything still open before launch.
+
+### Sanity Studio (optional)
+
+`studio/` is a standalone Sanity Studio with schemas for every document type (validation: alt text
+required, consent checkbox on photos of people, drag-and-drop order for hero slides). It is not part
+of the website build, has its own lockfile and needs **Node 22.21+** (Sanity 7).
+
+No Sanity project exists yet. To create one:
+
+```bash
+cd studio
+pnpm install --ignore-workspace
+pnpm exec sanity login
+pnpm exec sanity projects create "Hothur Foundation"   # note the project ID
+pnpm exec sanity dataset create production
+cp .env.example .env            # set SANITY_STUDIO_PROJECT_ID
+pnpm dev                        # Studio at http://localhost:3333
+pnpm exec sanity cors add http://localhost:3000 --no-credentials
+```
+
+Then set `NEXT_PUBLIC_SANITY_PROJECT_ID` (and `NEXT_PUBLIC_SANITY_DATASET`) in the website's
+`.env.local`. Create the documents in the Studio before switching: missing singletons (site settings,
+Ara Lumière) fall back to the local content, but lists come back empty.
+Check schemas with `pnpm exec sanity schema validate` and `pnpm typecheck` in `studio/`.
+
 ## Folder structure
 
 ```
@@ -164,7 +211,8 @@ src/
     brand/                ChakraFlower, CuppedHands, Logo, ChakraSpinner, TricolourLine, Grain
       icons/              Programme category icons (chakra-flower style)
   lib/
-    sanity/               Sanity client, queries, image helpers
+    content.ts            Content access: Sanity when configured, else src/content
+    sanity/               Sanity client, GROQ queries, urlFor image helper
     utils.ts              cn() and small helpers
     gsap.ts               GSAP + plugins (ScrollTrigger, SplitText, DrawSVG), registered once
     lenis.ts              Lenis options + header offset
@@ -173,7 +221,7 @@ src/
     fonts.ts              next/font setup (Clash Display, Inter, Fraunces)
     motion-tokens.ts      Durations, easings, spring, stagger (mirrors CSS vars)
   hooks/                  useReducedMotion, useIsLowEnd, useIsTouch, useInView, useMediaQuery
-  content/                Static content / copy
+  content/                Typed local content (types.ts = content model; one file per collection)
   styles/globals.css      Design tokens, Tailwind theme, type scale, utilities
   fonts/                  Self-hosted Clash Display WOFF2 files
 public/
@@ -185,5 +233,7 @@ tests/
 scripts/
   check-contrast.ts       WCAG contrast check (run by CI)
   trim-logo.ts            Logo trim + favicon/icon export (`pnpm logo`)
-docs/                     Project documentation (master plan)
+  content-audit.ts        Open content items before launch (`pnpm content:audit`)
+studio/                   Optional Sanity Studio (standalone, Node 22.21+)
+docs/                     Project documentation (master plan, CONTENT_FIXES.md)
 ```

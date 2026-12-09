@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "check:contrast": "node scripts/check-contrast.ts",
+    "content:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content-audit.ts",
     "logo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/trim-logo.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

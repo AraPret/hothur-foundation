@@ -12,8 +12,11 @@ export interface CounterProps {
   /** e.g. '+', 'M+', '%'. */
   suffix?: string;
   decimals?: number;
-  /** indian = 12,34,567 (en-IN) · international = 1,234,567 (en-US). Default indian. */
-  format?: 'indian' | 'international';
+  /**
+   * indian = 12,34,567 (en-IN) · international = 1,234,567 (en-US) · plain = 1234567 (years).
+   * Default indian.
+   */
+  format?: 'indian' | 'international' | 'plain';
   /** Count duration in seconds. Default 2. */
   duration?: number;
   start?: string;
@@ -27,6 +30,7 @@ export function formatCount(
   return new Intl.NumberFormat(format === 'indian' ? 'en-IN' : 'en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
+    useGrouping: format !== 'plain',
   }).format(n);
 }
 
