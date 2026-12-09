@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { Fragment } from 'react';
 
+import { SplitHeading, type SplitUnit } from '@/components/motion/SplitHeading';
 import { cn } from '@/lib/utils';
+
+import { HeadingLines } from './heading-lines';
 
 export interface SectionHeadingProps {
   eyebrow?: string;
@@ -20,10 +22,12 @@ export interface SectionHeadingProps {
   /** Heading id. Pass it to the parent <Section aria-labelledby>. */
   id?: string;
   /**
-   * Reserved for the scroll-reveal animation added in Prompt 4. Accepted now so call sites don't
-   * need to change later; it only sets data-animate on the wrapper for now.
+   * Reveal the title with <SplitHeading> (masked rise on scroll). Respects reduced motion; the
+   * server HTML is the same heading either way.
    */
   animate?: boolean;
+  /** Unit that rises in when `animate` is on. Default 'words'. */
+  split?: SplitUnit;
   className?: string;
 }
 
@@ -32,24 +36,6 @@ const SIZE = {
   h1: 'text-h1',
   h2: 'text-h2',
 } as const;
-
-function escapeRegExp(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function withHighlight(line: string, highlight?: string): ReactNode {
-  if (!highlight) return line;
-  const parts = line.split(new RegExp(`(${escapeRegExp(highlight)})`, 'gi'));
-  return parts.map((part, i) =>
-    part.toLowerCase() === highlight.toLowerCase() ? (
-      <span key={i} className="text-saffron">
-        {part}
-      </span>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );
-}
 
 /** Eyebrow + (stacked) title with an optional saffron highlight + description + action. */
 export function SectionHeading({
@@ -63,9 +49,9 @@ export function SectionHeading({
   align = 'left',
   id,
   animate = false,
+  split = 'words',
   className,
 }: SectionHeadingProps) {
-  const lines = typeof title === 'string' ? [title] : title;
   const centered = align === 'center';
 
   return (
@@ -79,13 +65,20 @@ export function SectionHeading({
     >
       <div className={cn('flex max-w-3xl flex-col gap-4', centered && 'items-center')}>
         {eyebrow && <p className="text-eyebrow">{eyebrow}</p>}
-        <Tag id={id} className={SIZE[size]}>
-          {lines.map((line, i) => (
-            <span key={i} className="block">
-              {withHighlight(line, highlight)}
-            </span>
-          ))}
-        </Tag>
+        {animate ? (
+          <SplitHeading
+            as={Tag}
+            id={id}
+            text={title}
+            highlight={highlight}
+            split={split}
+            className={SIZE[size]}
+          />
+        ) : (
+          <Tag id={id} className={SIZE[size]}>
+            <HeadingLines text={title} highlight={highlight} />
+          </Tag>
+        )}
         {description && <div className="max-w-2xl text-body-l text-fg-muted">{description}</div>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

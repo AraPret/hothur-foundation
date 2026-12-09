@@ -19,6 +19,8 @@
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
+/* Lenis recommended styles (html.lenis, .lenis-stopped, data-lenis-prevent, …) */
+@import 'lenis/dist/lenis.css';
 
 /* `dark:` variant follows the nearest theme scope, not just <html class="dark">. */
 @custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='light'], [data-theme='light'] *)));
@@ -162,6 +164,15 @@
 
   /* Animations → animate-reveal-x */
   --animate-reveal-x: reveal-x 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  /* Marquee: two identical copies, moved by exactly half the track. */
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 
   @keyframes reveal-x {
     from {
@@ -377,6 +388,8 @@
   html {
     /* 16px by default, while still honouring the user's browser font-size setting. */
     font-size: 100%;
+    /* Native #anchor jumps (Lenis off / reduced motion) stop below the fixed header (88px). */
+    scroll-padding-top: 88px;
   }
 
   * {

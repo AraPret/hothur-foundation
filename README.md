@@ -103,6 +103,37 @@ Chakra blue/violet accents. All tokens live in `src/styles/globals.css`; preview
 - Generated shadcn files import `cn` from `@/lib/utils` (not the `cn` package), so the
   design-system classes merge correctly. Keep that when adding more components.
 
+### Motion and 3D (master plan §7–§8)
+
+Each library has one job (§7.1):
+
+| Library                                          | Used for                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Lenis** (`SmoothScrollProvider`, `useLenis()`) | Smooth scrolling only. Driven by GSAP's ticker, so ScrollTrigger updates in the same frame. Off with reduced motion. |
+| **GSAP** (`@/lib/gsap`)                          | Scroll-linked timelines, pinning, preloader, text reveals (SplitText), counters, DrawSVG.                            |
+| **Motion** (`motion/react`)                      | Component state: hover/tap, menus, modals, layout animations, page transitions.                                      |
+| **R3F** (`LazyCanvas`)                           | 3D scenes only.                                                                                                      |
+
+Rules:
+
+- Import GSAP only from `@/lib/gsap`, and create tweens and ScrollTriggers only inside `useGSAP()`.
+  Wrap them in `createResponsiveMotion()` (`@/lib/motion`) so desktop, mobile and reduced-motion
+  variants revert cleanly. Animate with `from()`/`fromTo()` so the natural DOM state is the final
+  state, which is also what reduced-motion users see.
+- Primitives live in `src/components/motion`: `SplitHeading`, `Reveal`, `ImageReveal`, `Counter`,
+  `Parallax`, `Magnetic`, `TiltCard`, `Marquee`. `SectionHeading animate` uses `SplitHeading`.
+- Every 3D scene goes through `<LazyCanvas fallback={…}>`. It shows the fallback on low-end devices
+  (`useIsLowEnd`) and with reduced motion, loads three.js only near the viewport, pauses rendering
+  off-screen, and releases the WebGL context when its route is hidden.
+- Next.js keeps recently visited routes mounted but hidden (`<Activity>`, from `cacheComponents`).
+  Effects are cleaned up, the DOM stays. Anything holding a resource beyond an effect must release
+  it on effect cleanup, as `LazyCanvas` does.
+- Leak check in the console: `__hothurMotion.ScrollTrigger.getAll().length` returns to 0 after
+  navigating to a page without animations. `tests/e2e/motion.spec.ts` asserts this, and that
+  WebGL contexts are released.
+- Hooks (`src/hooks`): `useReducedMotion`, `useIsLowEnd`, `useIsTouch`, `useInView`,
+  `useMediaQuery`.
+
 > **Logo:** the current `public/brand/hothur-logo.png` and favicons are **placeholders** rendered from
 > the chakra flower. Add the real logo as `brand/hothur-logo-source.png` and run `pnpm logo`.
 
@@ -124,23 +155,24 @@ src/
     preloader/            Intro preloader
     transitions/          Route transitions
     hero/                 Home hero
-    three/                R3F scenes and 3D pieces
+    three/                LazyCanvas, SceneCanvas, scenes/, shaders/ (glsl helper)
     sections/             Page sections
     cards/                Card components
     gallery/              Galleries / carousels
     donate/               Donation UI
-    motion/               Reusable motion primitives
+    motion/               SmoothScrollProvider + motion primitives
     brand/                ChakraFlower, CuppedHands, Logo, ChakraSpinner, TricolourLine, Grain
       icons/              Programme category icons (chakra-flower style)
   lib/
     sanity/               Sanity client, queries, image helpers
     utils.ts              cn() and small helpers
-    gsap.ts               GSAP + plugin registration (import gsap from here)
-    lenis.ts              Lenis smooth-scroll options
+    gsap.ts               GSAP + plugins (ScrollTrigger, SplitText, DrawSVG), registered once
+    lenis.ts              Lenis options + header offset
+    motion.ts             createResponsiveMotion (gsap.matchMedia: desktop/mobile/reduced)
     seo.ts                Site metadata helpers
     fonts.ts              next/font setup (Clash Display, Inter, Fraunces)
     motion-tokens.ts      Durations, easings, spring, stagger (mirrors CSS vars)
-  hooks/                  Custom React hooks
+  hooks/                  useReducedMotion, useIsLowEnd, useIsTouch, useInView, useMediaQuery
   content/                Static content / copy
   styles/globals.css      Design tokens, Tailwind theme, type scale, utilities
   fonts/                  Self-hosted Clash Display WOFF2 files

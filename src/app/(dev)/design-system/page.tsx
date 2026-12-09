@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { Section as ThemeSection } from '@/components/ui/section';
 import { duration, ease, gsapEase, spring, stagger } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
 import { BrandShowcase, ComponentShowcase } from './brand-showcase';
+import { MotionShowcase } from './motion-showcase';
 import { ShadcnShowcase } from './shadcn-showcase';
 import { TokenValue } from './token-value';
 
@@ -160,7 +162,12 @@ export default function DesignSystemPage() {
     <main className="flex-1">
       <header className="grain bg-grad-dawn section-y">
         <div className="relative z-[2] container-site">
-          <p className="mb-4 text-eyebrow">Hothur Foundation · Design system</p>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <p className="text-eyebrow">Hothur Foundation · Design system</p>
+            <Link href="/" className="text-small text-fg-muted underline" data-testid="home-link">
+              ← Home
+            </Link>
+          </div>
           <h1 className="text-display-xl">Tricolour at night</h1>
           <p className="mt-6 max-w-2xl text-body-l text-fg-muted">
             Ink-Navy canvas lit by saffron, ivory and green, with Chakra blue and violet accents.
@@ -287,6 +294,13 @@ export default function DesignSystemPage() {
           <BrandShowcase />
         </Section>
       </div>
+
+      <ThemeSection theme="dark" padding="md" aria-labelledby="motion" id="motion-section">
+        <h2 id="motion" className="mb-10 text-h2">
+          Motion
+        </h2>
+        <MotionShowcase />
+      </ThemeSection>
 
       <ThemeSection theme="dark" padding="md" aria-labelledby="components-dark" id="buttons">
         <h2 id="components-dark" className="mb-10 text-h2">

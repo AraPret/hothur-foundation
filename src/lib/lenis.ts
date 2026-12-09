@@ -1,11 +1,17 @@
-/**
- * Shared Lenis smooth-scroll options. The provider component (later phase) creates the
- * instance and syncs it with GSAP's ticker / ScrollTrigger.
- */
 import type { LenisOptions } from 'lenis';
 
-export const lenisOptions: LenisOptions = {
-  duration: 1.1,
+/** Height of the fixed header. Anchor jumps stop this far above their target. */
+export const HEADER_OFFSET = 88;
+
+/**
+ * Lenis is for smooth scrolling only (master plan §7.1). It is driven by GSAP's ticker
+ * (autoRaf: false), so ScrollTrigger and the scroll position update in the same frame.
+ */
+export const LENIS_OPTIONS = {
+  lerp: 0.1,
   smoothWheel: true,
-  easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-};
+  syncTouch: false,
+  autoRaf: false,
+  // Same-page #anchor links scroll smoothly and stop below the header.
+  anchors: { offset: -HEADER_OFFSET },
+} satisfies LenisOptions;
