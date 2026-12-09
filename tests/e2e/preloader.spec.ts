@@ -23,15 +23,18 @@ async function introPlays(page: Page): Promise<boolean> {
 }
 
 test.describe('preloader', () => {
-  test('first visit: the overlay plays, then reveals the page within 3s', async ({ page }) => {
+  test('first visit: the overlay plays, then reveals the page after 4s', async ({ page }) => {
     await page.goto('/', { waitUntil: 'commit' });
     await expect(overlay(page)).toBeVisible();
     await expect(overlay(page)).toHaveAttribute('role', 'status');
 
-    // Either GSAP takes over and plays the intro (≤ 2.6s from then), or hydration came so late
+    // Either GSAP takes over and plays the intro (4s from then), or hydration came so late
     // (cold dev compile) that the CSS fallback already hid it and React just removes it.
     const played = await introPlays(page);
-    await expect(overlay(page)).toHaveCount(0, { timeout: 3_000 });
+    const start = Date.now();
+    await expect(overlay(page)).toHaveCount(0, { timeout: 5_000 });
+    // The whole animation plays: the page is not revealed early.
+    if (played) expect(Date.now() - start).toBeGreaterThan(3_500);
 
     const main = page.getByRole('main');
     await expect(main).toBeVisible();
@@ -44,11 +47,11 @@ test.describe('preloader', () => {
 
   test('refreshing the page plays it again', async ({ page }) => {
     await page.goto('/');
-    await expect(overlay(page)).toHaveCount(0, { timeout: 5_000 });
+    await expect(overlay(page)).toHaveCount(0, { timeout: 8_000 });
 
     await page.reload({ waitUntil: 'commit' });
     await expect(overlay(page)).toBeVisible();
-    await expect(overlay(page)).toHaveCount(0, { timeout: 5_000 });
+    await expect(overlay(page)).toHaveCount(0, { timeout: 8_000 });
     await expect(page.getByRole('main')).toBeVisible();
   });
 
@@ -106,7 +109,7 @@ test.describe('preloader', () => {
     await page.goto('/', { waitUntil: 'commit' });
     test.skip(!(await introPlays(page)), 'Hydration too late: the intro was skipped');
     await page.keyboard.press('Escape');
-    // The full intro takes ~2.5s; the skipped exit runs at double speed (~0.45s).
+    // The full preloader takes 4s; the skipped exit runs at double speed (~0.5s).
     await expect(overlay(page)).toHaveCount(0, { timeout: 1_000 });
     await expect(page.getByRole('main')).toBeFocused();
   });

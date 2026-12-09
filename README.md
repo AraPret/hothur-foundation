@@ -141,8 +141,8 @@ Rules:
 ### Preloader (master plan §4)
 
 The bloom (`src/components/preloader/`) plays on every full page load (entering the site or
-refreshing; client-side navigation between pages does not replay it), in at most 2.6s
-from the moment JS takes over. The cupped hands draw on, 24 petals bloom in a spiral, and the core
+refreshing; client-side navigation between pages does not replay it) and lasts exactly 4s from
+the moment JS takes over: a 3s intro that always plays to the end, then a 1s reveal. The cupped hands draw on, 24 petals bloom in a spiral, and the core
 turns while a ring shows **real** loading progress: fonts 25%, the hero's first image 50%, the hero's
 WebGL scene 25%. Then the hands part and the core opens into a circle that reveals the hero.
 
