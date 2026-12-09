@@ -9,7 +9,6 @@ import { gsap, SplitText, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 
 import { BloomSVG, RING_TIP } from './BloomSVG';
-import { PRELOADER_SEEN_KEY } from './constants';
 import { isPreloaderDone, usePreloaderControl } from './PreloaderContext';
 import { useAssetProgress } from './useAssetProgress';
 
@@ -33,22 +32,6 @@ const T = {
 const LATE_HYDRATION_MS = 1800;
 
 type Phase = 'intro' | 'done';
-
-function hasSeenIntro(): boolean {
-  try {
-    return sessionStorage.getItem(PRELOADER_SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markSeen() {
-  try {
-    sessionStorage.setItem(PRELOADER_SEEN_KEY, '1');
-  } catch {
-    // Private mode without storage: the intro may play again, which is harmless.
-  }
-}
 
 /** Freeze the page under the overlay; returns the undo. */
 function lockPage(): () => void {
@@ -84,7 +67,8 @@ function focusMain() {
  *   then     once loaded (and never later than 1.7s): hands part, the flower grows and its core
  *            opens into a circle that reveals the page — done by 2.6s at the latest.
  *
- * First visit per session only. Esc or "Skip intro" jumps to the exit at double speed. With
+ * Plays on every full page load (entering the site or refreshing); client-side navigation keeps
+ * the layout mounted, so moving between pages never replays it. Esc or "Skip intro" jumps to the exit at double speed. With
  * reduced motion: a static flower for 400ms, then a 300ms fade.
  */
 export function Preloader() {
@@ -118,16 +102,14 @@ export function Preloader() {
       const finish = (moveFocus: boolean) => {
         if (finished) return;
         finished = true;
-        markSeen();
         unlock();
         if (moveFocus) focusMain();
         setPhase('done');
         markDone();
       };
 
-      // Repeat visit this session (the inline script already hid the overlay), or hydration so
-      // late that the CSS fallback has taken over: done straight away.
-      if (hasSeenIntro() || performance.now() > LATE_HYDRATION_MS) {
+      // Hydration so late that the CSS fallback has already taken over: done straight away.
+      if (performance.now() > LATE_HYDRATION_MS) {
         finish(false);
         return;
       }

@@ -140,14 +140,15 @@ Rules:
 
 ### Preloader (master plan §4)
 
-The bloom (`src/components/preloader/`) plays on the first visit of a session, in at most 2.6s
+The bloom (`src/components/preloader/`) plays on every full page load (entering the site or
+refreshing; client-side navigation between pages does not replay it), in at most 2.6s
 from the moment JS takes over. The cupped hands draw on, 24 petals bloom in a spiral, and the core
 turns while a ring shows **real** loading progress: fonts 25%, the hero's first image 50%, the hero's
 WebGL scene 25%. Then the hands part and the core opens into a circle that reveals the hero.
 
 - **First frame:** the overlay is server-rendered as the first element in `<body>`, and
   `preloader.css` is render-blocking. An inline script (`PreloaderScript`) adds `.js` to `<html>`
-  and, on repeat visits, `.preloader-seen`, so the overlay never flashes.
+  before the overlay is parsed, so the bloom starts hidden instead of flashing.
 - **No JS:** a CSS animation fades the overlay out at 2s. When React hydrates it adds `.js-preloader`,
   which hands control to GSAP. If hydration arrives after 1.8s the intro is skipped.
 - **Reduced motion:** a static flower and wordmark for 400ms, then a 300ms fade, done in CSS from

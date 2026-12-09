@@ -6,7 +6,6 @@
  *
  * Classes on <html>, set by the inline script in PreloaderScript.tsx (before the overlay is parsed):
  *   .js               JS is available: start the bloom from its hidden state.
- *   .preloader-seen   Already played this session: never show the overlay.
  * And by React on hydration:
  *   .js-preloader     GSAP has taken over: switch off the CSS-only fallback below.
  */
@@ -45,10 +44,6 @@ html {
 /* GSAP is in charge: no CSS timer. */
 .js-preloader .preloader {
   animation: none;
-}
-
-.preloader-seen .preloader {
-  display: none;
 }
 
 /* The circular reveal (exit). Centred on the flower's core via --cx / --cy (set by GSAP). */

@@ -1,4 +1,4 @@
-export { PRELOADER_DONE_EVENT, PRELOADER_SEEN_KEY } from './constants';
+export { PRELOADER_DONE_EVENT } from './constants';
 export { Preloader } from './Preloader';
 export {
   isPreloaderDone,

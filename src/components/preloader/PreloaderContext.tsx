@@ -13,7 +13,7 @@ import {
 
 import { PRELOADER_DONE_EVENT } from './constants';
 
-export { PRELOADER_DONE_EVENT, PRELOADER_SEEN_KEY } from './constants';
+export { PRELOADER_DONE_EVENT } from './constants';
 
 interface PreloaderState {
   /** True once the overlay has gone and the page underneath is revealed. */
