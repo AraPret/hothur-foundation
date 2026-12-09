@@ -18,7 +18,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en-IN" className={cn('dark h-full', fontVariables)}>
+    // The preloader's inline script adds classes (js, preloader-seen) to <html> before hydration.
+    <html lang="en-IN" className={cn('dark h-full', fontVariables)} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />

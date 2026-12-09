@@ -32,6 +32,11 @@ function mirror(d: string): string {
 const RIGHT_CONTOUR = mirror(LEFT_CONTOUR);
 const RIGHT_DETAILS = mirror(LEFT_DETAILS);
 
+/** Outline paths (contour + creases) in the 200 × 130 hands space, for custom SVG compositions. */
+export const HANDS_SIZE = { width: WIDTH, height: 130 } as const;
+export const LEFT_HAND_PATH = `${LEFT_CONTOUR} ${LEFT_DETAILS}`;
+export const RIGHT_HAND_PATH = `${RIGHT_CONTOUR} ${RIGHT_DETAILS}`;
+
 export interface CuppedHandsProps {
   /** outline = ivory (currentColor) line art, draw-on ready · filled = warm skin-tone hands for the Donate CTA. */
   variant?: 'outline' | 'filled';
@@ -105,13 +110,8 @@ export function CuppedHands({
       strokeLinejoin="round"
       {...a11y}
     >
-      <path ref={leftRef} data-hand="left" d={`${LEFT_CONTOUR} ${LEFT_DETAILS}`} pathLength={1} />
-      <path
-        ref={rightRef}
-        data-hand="right"
-        d={`${RIGHT_CONTOUR} ${RIGHT_DETAILS}`}
-        pathLength={1}
-      />
+      <path ref={leftRef} data-hand="left" d={LEFT_HAND_PATH} pathLength={1} />
+      <path ref={rightRef} data-hand="right" d={RIGHT_HAND_PATH} pathLength={1} />
     </svg>
   );
 }

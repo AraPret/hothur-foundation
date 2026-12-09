@@ -138,6 +138,33 @@ Rules:
 > **Logo:** the current `public/brand/hothur-logo.png` and favicons are **placeholders** rendered from
 > the chakra flower. Add the real logo as `brand/hothur-logo-source.png` and run `pnpm logo`.
 
+### Preloader (master plan §4)
+
+The bloom (`src/components/preloader/`) plays on the first visit of a session, in at most 2.6s
+from the moment JS takes over. The cupped hands draw on, 24 petals bloom in a spiral, and the core
+turns while a ring shows **real** loading progress: fonts 25%, the hero's first image 50%, the hero's
+WebGL scene 25%. Then the hands part and the core opens into a circle that reveals the hero.
+
+- **First frame:** the overlay is server-rendered as the first element in `<body>`, and
+  `preloader.css` is render-blocking. An inline script (`PreloaderScript`) adds `.js` to `<html>`
+  and, on repeat visits, `.preloader-seen`, so the overlay never flashes.
+- **No JS:** a CSS animation fades the overlay out at 2s. When React hydrates it adds `.js-preloader`,
+  which hands control to GSAP. If hydration arrives after 1.8s the intro is skipped.
+- **Reduced motion:** a static flower and wordmark for 400ms, then a 300ms fade, done in CSS from
+  the first frame.
+- **Skip:** the "Skip intro" button (first focusable element) or Esc plays the exit at 2× speed.
+- **While it runs:** Lenis is stopped, `<html>` overflow is hidden (`scrollbar-gutter: stable`, so
+  no layout shift), and `<main>` is `aria-busy` and `inert`. Afterwards focus moves to `<main>`.
+- **Hand-off:** `usePreloaderDone(callback)` runs once when the reveal finishes, or immediately
+  if there was no preloader. A `preloader:done` window event also fires.
+- **Hero contract:** the hero's first image is rendered with next/image `preload`,
+  `fetchPriority="high"` and `data-hero-first`. If the hero mounts WebGL, it puts `data-hero-gl`
+  on an element and dispatches `hero:gl-ready` after its first frame. Without the marker, the
+  preloader doesn't wait for WebGL.
+
+Micro-loaders (§4.6): `<ChakraSpinner>`, `<Skeleton>` (token tint with a shimmer, still under reduced
+motion) and `<ImageWithLQIP>` (blurred preview or shimmer, then fade-in, no layout shift).
+
 ## Content (master plan §1, §10)
 
 Pages get content only through `src/lib/content.ts`: `getSiteSettings()`, `getHeroSlides()`,
@@ -199,9 +226,9 @@ src/
     ui/                   shadcn/ui primitives (brand-themed) + Button, Section, SectionHeading,
                           Container, Icon
     layout/               Header, footer, nav
-    preloader/            Intro preloader
+    preloader/            Bloom preloader: Preloader, BloomSVG, useAssetProgress, context, CSS
     transitions/          Route transitions
-    hero/                 Home hero
+    hero/                 Home hero (HeroFirstSlide: server-rendered first slide, LCP image)
     three/                LazyCanvas, SceneCanvas, scenes/, shaders/ (glsl helper)
     sections/             Page sections
     cards/                Card components

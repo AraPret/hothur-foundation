@@ -179,6 +179,18 @@
       transform: scaleX(0);
     }
   }
+
+  /* Skeleton shimmer (§4.6): a soft highlight sweeping left to right. */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
 }
 
 @theme inline {
