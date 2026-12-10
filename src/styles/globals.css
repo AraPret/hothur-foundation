@@ -47,6 +47,15 @@
   --stagger-letters: 40ms;
   --stagger-words: 80ms;
   --stagger-cards: 100ms;
+
+  /* Fixed header height: 72px, 88px from lg. */
+  --header-h: 72px;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 88px;
+  }
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -345,6 +354,13 @@
 }
 
 /* Layout */
+@utility h-header {
+  height: var(--header-h);
+}
+/* For pages without a full-bleed hero: start below the fixed header. */
+@utility pt-header {
+  padding-top: var(--header-h);
+}
 @utility section-y {
   padding-block: 4rem;
   @variant md {
@@ -449,5 +465,57 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Custom cursor: hide the native one only while ours is on screen. Text fields keep the I-beam.
+ * -----------------------------------------------------------------------------------------------*/
+body.has-custom-cursor,
+body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
+  cursor: none !important;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Page transition (§4.5), only where the View Transitions API exists. Motion animates the live
+ * page and the bands; these rules keep the old page's snapshot in place until the bands cover it.
+ * -----------------------------------------------------------------------------------------------*/
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-new(.page-enter),
+::view-transition-group(tricolour-wipe),
+::view-transition-new(tricolour-wipe),
+::view-transition-group(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-group(site-header) {
+  z-index: 50;
+}
+::view-transition-group(tricolour-wipe) {
+  z-index: 95;
+}
+::view-transition-old(.page-exit) {
+  animation: page-hold 0.4s linear both;
+}
+@keyframes page-hold {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-exit) {
+    animation: page-hold 0.15s linear both;
   }
 }

@@ -10,6 +10,11 @@ export interface CollectionNote {
 
 export const collectionNotes: CollectionNote[] = [
   {
+    collection: 'navigation',
+    kind: 'needsVerification',
+    note: 'Footer columns, legal links and route paths (src/content/navigation.ts) were written without master plan §5. Check them against it.',
+  },
+  {
     collection: 'all',
     kind: 'needsVerification',
     note: 'docs/HOTHUR_WEBSITE_MASTER_PLAN.md is missing. Content was taken from the live site on 2026-12-09 and checked against the brief only. Compare with §1 when the plan is added, especially the §1.10 typo list (fixes made so far are in docs/CONTENT_FIXES.md).',

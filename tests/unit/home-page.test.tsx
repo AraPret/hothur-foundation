@@ -6,7 +6,6 @@ import HomePage from '@/app/(site)/page';
 describe('HomePage', () => {
   it('server-renders the first hero slide under the preloader', async () => {
     render(await HomePage());
-    expect(screen.getByRole('main')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 1, name: 'Every Hand Lifts a Life' }),
     ).toBeInTheDocument();

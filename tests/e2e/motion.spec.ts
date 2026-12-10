@@ -24,6 +24,17 @@ async function trackWebGL(page: Page) {
   });
 }
 
+/** ScrollTriggers whose element is gone or in a hidden (preserved) route: these are leaks. */
+const leakedScrollTriggers = (page: Page) =>
+  page.evaluate(() => {
+    const motion = (
+      window as unknown as {
+        __hothurMotion?: { ScrollTrigger: { getAll: () => { trigger?: Element }[] } };
+      }
+    ).__hothurMotion;
+    return motion?.ScrollTrigger.getAll().filter((t) => !t.trigger?.checkVisibility()).length ?? -1;
+  });
+
 const liveScrollTriggers = (page: Page) =>
   page.evaluate(() => {
     const motion = (
@@ -81,7 +92,9 @@ test.describe('motion system', () => {
     // Client-side navigation away: no ScrollTriggers and no WebGL contexts survive.
     await page.getByTestId('home-link').click();
     await expect(page).toHaveURL('/');
-    await expect.poll(() => liveScrollTriggers(page)).toBe(0);
+    await expect.poll(() => leakedScrollTriggers(page)).toBe(0);
+    // Only the footer's heading animates on the home page.
+    await expect.poll(() => liveScrollTriggers(page)).toBe(1);
     await expect.poll(() => liveWebGLContexts(page)).toBe(0);
 
     // Back: the route is restored from its hidden <Activity>, and the scene comes back with one

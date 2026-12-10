@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
+import { TricolourWipe } from '@/components/transitions/TricolourWipe';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fontVariables } from '@/lib/fonts';
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en-IN" className={cn('dark h-full', fontVariables)} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <TooltipProvider>{children}</TooltipProvider>
+        <TricolourWipe />
         <Toaster />
       </body>
     </html>

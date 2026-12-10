@@ -168,6 +168,28 @@ WebGL scene 25%. Then the hands part and the core opens into a circle that revea
 Micro-loaders (§4.6): `<ChakraSpinner>`, `<Skeleton>` (token tint with a shimmer, still under reduced
 motion) and `<ImageWithLQIP>` (blurred preview or shimmer, then fade-in, no layout shift).
 
+### Layout (master plan §4.5, §5)
+
+`src/app/(site)/layout.tsx` renders preloader → skip link → header → `<main id="main">` → footer →
+floating Donate → cookie notice → custom cursor. Pages render their content only (no `<main>`).
+
+- **Header** (`components/layout/`): fixed, `--header-h` tall (72px, 88px from `lg`). Transparent over
+  the hero, solid after 80px, hides on the way down and returns on the way up; never hides while a
+  menu is open or keyboard focus is inside. Pages without a full-bleed hero start with `pt-header`.
+- **Menus and links** live in `src/content/navigation.ts`; counts and search entries come from the
+  content layer through `src/lib/navigation.ts`.
+- **Hero contract:** give the hero `id="hero"`, so the floating Donate pill knows when it is past.
+- **Cursor labels:** add `data-cursor="View"` (or "Drag", "Donate") to an element.
+- **Cookies:** read `useConsent()` / `getConsent()` (`src/lib/consent.ts`). Load non-essential scripts
+  only when it is `'all'`.
+- **ReadingProgress** is ready for articles; not used yet.
+- **Page transition:** `TricolourWipe` (root layout) plays the bands whenever the pathname changes;
+  `PageEnter` (each route group's `template.tsx`) scrolls to the top and fades the page in. Back and
+  forward keep their scroll position. Browsers with the View Transitions API also keep the old page
+  in view until the bands cover it. Reduced motion gets a 150ms crossfade.
+- **Routes with dynamic params** need `generateStaticParams` (or a Suspense boundary), because the
+  header reads the pathname.
+
 ## Content (master plan §1, §10)
 
 Pages get content only through `src/lib/content.ts`: `getSiteSettings()`, `getHeroSlides()`,
@@ -228,9 +250,9 @@ src/
   components/
     ui/                   shadcn/ui primitives (brand-themed) + Button, Section, SectionHeading,
                           Container, Icon
-    layout/               Header, footer, nav
+    layout/               Header, mega menu, mobile menu, search, footer, cursor, cookie notice
     preloader/            Bloom preloader: Preloader, BloomSVG, useAssetProgress, context, CSS
-    transitions/          Route transitions
+    transitions/          TricolourWipe, PageEnter
     hero/                 Home hero (HeroFirstSlide: server-rendered first slide, LCP image)
     three/                LazyCanvas, SceneCanvas, scenes/, shaders/ (glsl helper)
     sections/             Page sections

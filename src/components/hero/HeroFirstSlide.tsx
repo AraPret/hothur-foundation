@@ -18,6 +18,7 @@ export function HeroFirstSlide({ slide }: { slide: HeroSlide }) {
   const { image } = slide;
   return (
     <section
+      id="hero"
       aria-labelledby="hero-heading"
       className="relative isolate flex min-h-svh items-end overflow-hidden bg-brand-navy"
     >

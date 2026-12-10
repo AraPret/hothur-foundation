@@ -10,6 +10,8 @@ export interface LogoProps {
   /** Preload the image (use for the header logo above the fold). */
   priority?: boolean;
   className?: string;
+  /** Extra classes for the wordmark, e.g. to hide it on narrow screens. */
+  wordmarkClassName?: string;
 }
 
 /**
@@ -17,7 +19,13 @@ export interface LogoProps {
  * scripts/trim-logo.ts) next to the display-font wordmark. The image is the accessible name;
  * the wordmark text is hidden from screen readers so the name isn't read twice.
  */
-export function Logo({ variant = 'full', size = 40, priority = false, className }: LogoProps) {
+export function Logo({
+  variant = 'full',
+  size = 40,
+  priority = false,
+  className,
+  wordmarkClassName,
+}: LogoProps) {
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
       <Image
@@ -32,7 +40,10 @@ export function Logo({ variant = 'full', size = 40, priority = false, className 
       {variant === 'full' && (
         <span
           aria-hidden="true"
-          className="font-display leading-[0.95] font-semibold tracking-[0.06em] uppercase"
+          className={cn(
+            'font-display leading-[0.95] font-semibold tracking-[0.06em] uppercase',
+            wordmarkClassName,
+          )}
           style={{ fontSize: Math.max(12, Math.round(size * 0.36)) }}
         >
           Hothur
