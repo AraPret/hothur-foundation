@@ -66,13 +66,13 @@ test.describe('header', () => {
     await causes.focus();
     await page.keyboard.press('Enter');
     await expect(causes).toHaveAttribute('aria-expanded', 'true');
-    const tile = page.getByRole('link', { name: /Crime Against Women/ });
+    const tile = header(page).getByRole('link', { name: /Crime Against Women/ });
     await expect(tile).toBeVisible();
 
     await page.keyboard.press('ArrowDown');
     await expect(tile).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('link', { name: /Acid Attack/ })).toBeFocused();
+    await expect(header(page).getByRole('link', { name: /Acid Attack/ })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(causes).toHaveAttribute('aria-expanded', 'false');
     await expect(causes).toBeFocused();

@@ -205,6 +205,19 @@ layer; what you see is either the WebGL petal dissolve (`SlideTransitionCanvas` 
   WebGL in software (headless Chromium, machines with no GPU) count as low-end.
 - **Large photos** go through `wixFit()`, which asks Wix for a smaller copy.
 
+### Home sections (master plan §6.1, §8)
+
+- **CausesScroller** starts as a native swipeable row (phones, reduced motion, no JS). On desktop
+  GSAP pins it (`data-pinned`) and scrolling moves it sideways. Snapping goes through Lenis;
+  ScrollTrigger's own `snap` fights it and pulls the visitor back.
+- **Counter / ImageReveal `trigger="visible"`** start when the element is really on screen. Use it
+  inside horizontal scrollers, where vertical ScrollTriggers fire for every card at once.
+- **ReachSection** is three screens of copy over a sticky stage. The static version (flower, then
+  SVG map) and the WebGL one (`three/BloomScene`) share one layout, so switching moves nothing.
+  `.reach-stage` in globals.css and `stageRect()` in BloomScene must agree.
+- **The map of India** comes from `scripts/build-india-map.ts`, which explains the source. It must
+  show India's official boundaries: never swap in a generic outline.
+
 ## Content (master plan §1, §10)
 
 Pages get content only through `src/lib/content.ts`: `getSiteSettings()`, `getHeroSlides()`,

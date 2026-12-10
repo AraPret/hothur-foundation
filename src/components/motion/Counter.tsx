@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createResponsiveMotion, whenVisible } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export interface CounterProps {
@@ -20,6 +20,11 @@ export interface CounterProps {
   /** Count duration in seconds. Default 2. */
   duration?: number;
   start?: string;
+  /**
+   * scroll = ScrollTrigger at `start` (default) · visible = when it is actually on screen, which
+   * also works inside horizontal scrollers.
+   */
+  trigger?: 'scroll' | 'visible';
   className?: string;
   prefixClassName?: string;
   /** Classes for a "+" in the suffix. */
@@ -50,6 +55,7 @@ export function Counter({
   format = 'indian',
   duration = 2,
   start = 'top 90%',
+  trigger = 'scroll',
   className,
   prefixClassName,
   plusClassName,
@@ -69,15 +75,19 @@ export function Counter({
             digits.textContent = formatCount(state.n, { decimals, format });
           };
           render();
-          gsap.to(state, {
+          const tween = gsap.to(state, {
+            paused: trigger === 'visible',
             n: value,
             duration,
             ease: 'expo.out',
             onUpdate: render,
-            scrollTrigger: { trigger: ref.current, start, once: true },
+            scrollTrigger:
+              trigger === 'scroll' ? { trigger: ref.current, start, once: true } : undefined,
           });
+          const stop = trigger === 'visible' ? whenVisible(ref.current, () => tween.play()) : null;
           // If the branch is reverted (e.g. reduced motion turned on), show the final value again.
           return () => {
+            stop?.();
             digits.textContent = final;
           };
         },
@@ -85,7 +95,7 @@ export function Counter({
     },
     {
       scope: ref,
-      dependencies: [value, decimals, format, duration, start, final],
+      dependencies: [value, decimals, format, duration, start, trigger, final],
       revertOnUpdate: true,
     },
   );

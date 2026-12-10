@@ -1,6 +1,9 @@
 import { wix } from './media.ts';
 import type { Cause } from './types.ts';
 
+/** The legacy site gives these figures without naming where they come from (see notes.ts). */
+const SOURCE = 'Hothur Foundation';
+
 /**
  * The five causes. Blurbs are the homepage card text; `body` and `stats` are the full cause
  * pages. Source: hothurfoundation.com, read on 2026-12-09. Only spelling and typing errors
@@ -17,10 +20,11 @@ export const causes: Cause[] = [
     blurb:
       'Crimes against women have only increased in the past years. With all the social stigmas and taboos attached, women are not able to voice their opinions freely let alone report crimes unafraid.',
     heroStat: {
-      value: 30,
-      suffix: '%',
-      label: 'of women worldwide have been subjected to physical and/or sexual violence',
-      display: '30%',
+      value: 3,
+      prefix: '1 in ',
+      label: 'women experience physical or sexual violence in their lifetime',
+      display: '1 in 3',
+      source: 'UN data report',
     },
     stats: [
       {
@@ -115,10 +119,10 @@ export const causes: Cause[] = [
     blurb:
       'Acid attacks are one of the worst forms of gender based crimes that can not only be life threatening but also defile identities of the victim permanently scarring their bodies, faces, mind and soul.',
     heroStat: {
-      value: 1000,
-      suffix: '+',
-      label: 'acid attack cases go unreported each year',
-      display: '1000+',
+      value: 228,
+      label: 'cases recorded in 2018, only ONE conviction',
+      display: '228',
+      source: SOURCE,
     },
     stats: [
       {
@@ -180,6 +184,7 @@ export const causes: Cause[] = [
       suffix: '%',
       label: 'increase in domestic violence cases during the Covid-19 pandemic',
       display: '92%',
+      source: SOURCE,
     },
     stats: [
       {
@@ -238,6 +243,7 @@ export const causes: Cause[] = [
       suffix: '%',
       label: 'of trafficking victims are female',
       display: '80%',
+      source: SOURCE,
     },
     stats: [
       {
@@ -303,6 +309,7 @@ export const causes: Cause[] = [
       suffix: ' lakh',
       label: 'girls under 18 get married in India',
       display: '15 lakh',
+      source: SOURCE,
     },
     stats: [
       {

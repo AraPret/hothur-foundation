@@ -43,3 +43,18 @@ export function createResponsiveMotion(
   });
   return mm;
 }
+
+/** Calls `callback` once, the first time `el` is at least a third on screen. Returns a cancel. */
+export function whenVisible(el: Element | null, callback: () => void): () => void {
+  if (!el) return () => {};
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      callback();
+    },
+    { threshold: 0.33 },
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
+}

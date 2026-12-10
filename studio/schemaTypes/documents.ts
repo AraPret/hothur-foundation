@@ -284,6 +284,7 @@ export const initiative = defineType({
     }),
     slugField(),
     paragraphs('summary', 'Homepage summary'),
+    defineField({ name: 'keyFigure', title: 'Homepage key figure', type: 'string' }),
     defineField({ name: 'stats', type: 'array', of: [defineArrayMember({ type: 'stat' })] }),
     defineField({
       name: 'cta',

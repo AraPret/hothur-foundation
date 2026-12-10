@@ -38,7 +38,7 @@ export const HEADER_NAV: HeaderItem[] = [
 export const CTA_TRIAD = {
   donate: { label: 'Donate', href: ROUTES.donate },
   volunteer: { label: 'Volunteer', href: ROUTES.volunteer },
-  partner: { label: 'Partner (CSR)', href: ROUTES.partner },
+  partner: { label: 'Partner with us (CSR)', href: ROUTES.partner },
 } as const;
 
 export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [

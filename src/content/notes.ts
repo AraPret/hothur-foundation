@@ -10,6 +10,16 @@ export interface CollectionNote {
 
 export const collectionNotes: CollectionNote[] = [
   {
+    collection: 'causes',
+    kind: 'needsVerification',
+    note: 'Cause statistics: the legacy site names a source only for "1 in 3" (UN data report). The cards credit the rest to Hothur Foundation; add the original sources (e.g. NCRB) in causes.ts.',
+  },
+  {
+    collection: 'homepage',
+    kind: 'needsVerification',
+    note: '"Listen · Empower · Rebuild" (intro) and the Reach captions are new copy awaiting client approval.',
+  },
+  {
     collection: 'navigation',
     kind: 'needsVerification',
     note: 'Footer columns, legal links and route paths (src/content/navigation.ts) were written without master plan §5. Check them against it.',

@@ -136,6 +136,7 @@ export const initiatives: Initiative[] = [
         display: '196 million',
       },
     ],
+    keyFigure: '87.5 lakh urban poor in Bengaluru · target 2 lakh people',
     cta: { label: 'Read More', href: '/initiatives/hothur-nutrimeals' },
     image: wix(
       '1605db_98550501d4ee4f75aee2b786f7ffa94a~mv2.jpg',

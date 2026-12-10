@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { useInView } from '@/hooks/useInView';
 import { useIsLowEnd } from '@/hooks/useIsLowEnd';
@@ -46,9 +46,17 @@ export function LazyCanvas({
 }: LazyCanvasProps) {
   const lowEnd = useIsLowEnd();
   const reduced = useReducedMotion();
-  const { ref, inView } = useInView({ rootMargin });
+  const { ref: nearRef, inView: near } = useInView({ rootMargin });
+  const { ref: viewRef, inView } = useInView();
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      nearRef(node);
+      viewRef(node);
+    },
+    [nearRef, viewRef],
+  );
   const [mounted, setMounted] = useState(false);
-  if (inView && !mounted) setMounted(true); // first approach: mount, and keep it mounted
+  if (near && !mounted) setMounted(true); // first approach: mount, and keep it mounted
 
   // Next.js (cacheComponents) keeps recently visited routes mounted but hidden in <Activity>,
   // which only cleans up effects. R3F deliberately keeps its WebGL context alive in that state, so

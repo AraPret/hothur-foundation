@@ -17,7 +17,7 @@ const IMAGE = `{
 /** Launch-checklist flags shared by every document. */
 const FLAGS = `placeholder, needsVerification, note`;
 
-const STAT = `{ value, label, description, prefix, suffix, decimals, format, display }`;
+const STAT = `{ value, label, description, prefix, suffix, decimals, format, display, source }`;
 
 export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
   name, legalName, founded, tagline, description, url, email,
@@ -47,7 +47,7 @@ export const causesQuery = defineQuery(`*[_type == "cause"] | order(order asc){
 }`);
 
 export const initiativesQuery = defineQuery(`*[_type == "initiative"] | order(order asc){
-  "slug": slug.current, title, summary, stats[]${STAT},
+  "slug": slug.current, title, summary, keyFigure, stats[]${STAT},
   cta{ label, href }, image${IMAGE}, legacyPath, ${FLAGS}
 }`);
 

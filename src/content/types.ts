@@ -67,6 +67,8 @@ export interface Stat {
   /** Number grouping. `plain` = no separators (years). */
   format?: 'indian' | 'international' | 'plain';
   display: string;
+  /** Who published the figure, shown as a footnote. */
+  source?: string;
 }
 
 export interface SocialLink {
@@ -179,6 +181,8 @@ export interface Initiative extends ContentFlags {
   /** Homepage card text, one string per paragraph. */
   summary: string[];
   stats: Stat[];
+  /** The figure shown on the homepage card. */
+  keyFigure?: string;
   cta: Cta;
   image: ContentImage;
   legacyPath: string;

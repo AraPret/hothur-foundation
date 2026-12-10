@@ -4,7 +4,7 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { CTA_TRIAD } from '@/content/navigation';
 import { cn } from '@/lib/utils';
 
-/** Donate · Volunteer · Partner (CSR), in that order of emphasis. */
+/** Donate · Volunteer · Partner with us: the intro, the footer and (later) the Donate section. */
 export function CTATriad({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row sm:flex-wrap', className)}>
@@ -23,7 +23,7 @@ export function CTATriad({ className }: { className?: string }) {
       </Link>
       <Link
         href={CTA_TRIAD.partner.href}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'rounded-pill')}
+        className={cn(buttonVariants({ variant: 'secondary', size: 'lg' }), 'rounded-pill')}
       >
         {CTA_TRIAD.partner.label}
       </Link>

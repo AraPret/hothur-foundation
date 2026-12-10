@@ -562,3 +562,22 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
     animation: none;
   }
 }
+
+/* Reach section: the square that holds the flower, then the map. src/components/three/BloomScene
+ * repeats these numbers to line the particles up with it. */
+.reach-stage {
+  --d: min(88vw, 52svh);
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+}
+@media (min-width: 64rem) {
+  .reach-stage {
+    --d: min(52vw, 82svh);
+    left: 70%;
+    top: 50%;
+  }
+}

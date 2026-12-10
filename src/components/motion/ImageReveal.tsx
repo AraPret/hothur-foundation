@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createResponsiveMotion, whenVisible } from '@/lib/motion';
 import { duration } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,8 @@ export interface ImageRevealProps {
   className?: string;
   delay?: number;
   start?: string;
+  /** visible = reveal when on screen; works inside horizontal scrollers. Default scroll. */
+  trigger?: 'scroll' | 'visible';
 }
 
 /**
@@ -24,6 +26,7 @@ export function ImageReveal({
   className,
   delay = 0,
   start = 'top 80%',
+  trigger = 'scroll',
 }: ImageRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
@@ -38,17 +41,20 @@ export function ImageReveal({
           const tl = gsap.timeline({
             delay,
             defaults: { duration: duration.cinematic, ease: 'expo.out' },
-            scrollTrigger: { trigger: frame, start, once: true },
+            paused: trigger === 'visible',
+            scrollTrigger: trigger === 'scroll' ? { trigger: frame, start, once: true } : undefined,
           });
           tl.fromTo(
             frame,
             { clipPath: 'inset(100% 0% 0% 0%)' },
             { clipPath: 'inset(0% 0% 0% 0%)', clearProps: 'clipPath' },
           ).fromTo(media, { scale: 1.2 }, { scale: 1, clearProps: 'scale' }, 0);
+          // Watch the parent: the frame itself is clipped to nothing until it plays.
+          if (trigger === 'visible') return whenVisible(frame.parentElement, () => tl.play());
         },
       });
     },
-    { scope: ref, dependencies: [delay, start], revertOnUpdate: true },
+    { scope: ref, dependencies: [delay, start, trigger], revertOnUpdate: true },
   );
 
   return (

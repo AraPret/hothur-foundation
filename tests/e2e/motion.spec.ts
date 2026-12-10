@@ -99,6 +99,9 @@ test.describe('motion system', () => {
     // Back: the route is restored from its hidden <Activity>, and the scene comes back with one
     // fresh context.
     if (mode === 'canvas') {
+      // Wake the home page's Bloom scene too, then leave: only the test scene may survive.
+      await page.locator('#reach').scrollIntoViewIfNeeded();
+      await expect(page.locator('#reach canvas')).toBeVisible({ timeout: 15_000 });
       await page.goBack();
       await expect(page).toHaveURL(/\/design-system/);
       await page.locator('#motion-3d [data-lazy-canvas]').scrollIntoViewIfNeeded();

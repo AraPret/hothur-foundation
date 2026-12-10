@@ -30,7 +30,7 @@ describe('HomePage (server HTML)', () => {
   });
 
   it('has the final impact figures without animation', async () => {
-    const counters = [...(await serverHtml()).querySelectorAll('[data-counter] .sr-only')];
+    const counters = [...(await serverHtml()).querySelectorAll('#impact [data-counter] .sr-only')];
     expect(counters.map((c) => c.textContent)).toEqual(['730+', '10.5M+', 'Since 2011', '3']);
   });
 });

@@ -162,6 +162,7 @@ export const stat = defineType({
       description: 'The number as plain text, e.g. "10.5M+".',
       validation: (rule) => rule.required(),
     }),
+    defineField({ name: 'source', type: 'string', description: 'Who published the figure.' }),
   ],
   preview: { select: { title: 'display', subtitle: 'label' } },
 });

@@ -6,12 +6,12 @@ import { ChakraFlower } from '@/components/brand/ChakraFlower';
 import { Logo } from '@/components/brand/Logo';
 import { TricolourLine } from '@/components/brand/TricolourLine';
 import { SplitHeading } from '@/components/motion/SplitHeading';
+import { CTATriad } from '@/components/sections/CTATriad';
 import { FOOTER_COLUMNS, LEGAL_LINKS, ROUTES } from '@/content/navigation';
 import type { Office, Registration } from '@/content/types';
 import { getSiteSettings } from '@/lib/content';
 
 import { BackToTop } from './BackToTop';
-import { CTATriad } from './CTATriad';
 import { SocialLinks } from './SocialLinks';
 
 const LINK =
