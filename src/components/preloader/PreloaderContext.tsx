@@ -83,9 +83,10 @@ export function PreloaderShield({ children }: { children: ReactNode }) {
   );
 }
 
-/** Whether the preloader has finished. */
-export function usePreloader(): Pick<PreloaderState, 'isDone'> {
-  return { isDone: useContext(PreloaderContext).isDone };
+/** Whether the preloader has finished, and whether it is covering the page right now. */
+export function usePreloader(): Pick<PreloaderState, 'isDone' | 'locked'> {
+  const { isDone, locked } = useContext(PreloaderContext);
+  return { isDone, locked };
 }
 
 /** Internal: lets <Preloader> report that it has finished. */

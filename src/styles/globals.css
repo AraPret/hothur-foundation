@@ -519,3 +519,46 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
     animation: page-hold 0.15s linear both;
   }
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * Hero slider
+ * -----------------------------------------------------------------------------------------------*/
+/* display-xl, but shrunk until the headline's longest word (--longest = its letter count) fits. */
+.hero-headline {
+  font-size: min(
+    clamp(2.5rem, min(7.5vw, 13svh), 7.5rem),
+    calc((100vw - 3rem) / (var(--longest, 8) * 0.78))
+  );
+}
+
+/* Fallback visuals (no WebGL): crossfade plus Ken Burns. */
+.hero-slide-enter {
+  animation: hero-fade 0.8s ease-in-out both;
+}
+.hero-kenburns {
+  scale: 1.06;
+  animation: hero-kenburns 8s linear both;
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hero-kenburns {
+  to {
+    scale: 1.12;
+  }
+}
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-kenburns {
+    animation: none;
+  }
+}

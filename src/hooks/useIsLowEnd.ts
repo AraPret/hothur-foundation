@@ -12,24 +12,33 @@ let cached: boolean | undefined;
 function hasWebGL2(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
+    const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
+    // Software rendering (no usable GPU) is far too slow for full-screen shaders, and browsers
+    // don't always admit to it through the flag above.
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = info ? String(gl.getParameter?.(info.UNMASKED_RENDERER_WEBGL)) : '';
+    const software = /swiftshader|llvmpipe|softpipe|basic render/i.test(renderer);
     // Release the probe context immediately; browsers cap live WebGL contexts.
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
+    return !software;
   } catch {
     return false;
   }
 }
 
 /**
- * Detect devices that should get static fallbacks instead of WebGL and heavy effects: no WebGL2,
- * fewer than 4 cores, under 4 GB RAM, Data Saver on, or a 2g/3g connection. Computed once and
+ * Detect devices that should get static fallbacks instead of WebGL and heavy effects: no
+ * (hardware) WebGL2, fewer than 4 cores, under 4 GB RAM, Data Saver on, or a 2g/3g connection. Computed once and
  * cached for the session.
  */
 export function detectLowEnd(): boolean {
   if (cached !== undefined) return cached;
   if (typeof window === 'undefined') return true;
+
+  // For testing: ?lowend=1 forces the fallbacks, ?lowend=0 forces WebGL and the heavy effects.
+  const override = new URLSearchParams(window.location.search).get('lowend');
+  if (override === '1' || override === '0') return (cached = override === '1');
 
   const nav = navigator as NavigatorWithHints;
   const connection = nav.connection;

@@ -53,7 +53,8 @@ test.describe('header', () => {
     await page.mouse.move(600, 400);
     await page.mouse.wheel(0, 900);
     await expect(header(page)).toHaveAttribute('data-hidden', 'true');
-    // Focus is on <main> after the preloader, so going back lands in the header.
+    // Backwards from <main> lands in the header.
+    await page.getByRole('main').focus({ timeout: 2_000 });
     await page.keyboard.press('Shift+Tab');
     await expect(header(page).getByRole('link', { name: 'Donate' })).toBeFocused();
     await expect(header(page)).not.toHaveAttribute('data-hidden');

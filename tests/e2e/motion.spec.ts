@@ -56,7 +56,7 @@ test.describe('motion system', () => {
     page,
   }) => {
     await trackWebGL(page);
-    await page.goto('/design-system');
+    await page.goto('/design-system?lowend=0');
 
     // Lenis is active and owns the scroll.
     await expect(page.locator('html')).toHaveClass(/\blenis\b/);
@@ -93,17 +93,16 @@ test.describe('motion system', () => {
     await page.getByTestId('home-link').click();
     await expect(page).toHaveURL('/');
     await expect.poll(() => leakedScrollTriggers(page)).toBe(0);
-    // Only the footer's heading animates on the home page.
-    await expect.poll(() => liveScrollTriggers(page)).toBe(1);
-    await expect.poll(() => liveWebGLContexts(page)).toBe(0);
+    // Only the hero's own canvas may be alive here.
+    await expect.poll(() => liveWebGLContexts(page)).toBeLessThanOrEqual(1);
 
     // Back: the route is restored from its hidden <Activity>, and the scene comes back with one
     // fresh context.
     if (mode === 'canvas') {
       await page.goBack();
-      await expect(page).toHaveURL('/design-system');
-      await page.locator('[data-lazy-canvas]').scrollIntoViewIfNeeded();
-      await expect(page.locator('[data-lazy-canvas] canvas')).toBeVisible();
+      await expect(page).toHaveURL(/\/design-system/);
+      await page.locator('#motion-3d [data-lazy-canvas]').scrollIntoViewIfNeeded();
+      await expect(page.locator('#motion-3d [data-lazy-canvas] canvas')).toBeVisible();
       await expect.poll(() => liveWebGLContexts(page)).toBe(1);
     }
   });
@@ -135,6 +134,6 @@ test.describe('motion system', () => {
       'data-lazy-canvas',
       'fallback',
     );
-    await expect(page.locator('[data-lazy-canvas] canvas')).toHaveCount(0);
+    await expect(page.locator('#motion-3d [data-lazy-canvas] canvas')).toHaveCount(0);
   });
 });

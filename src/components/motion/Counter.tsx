@@ -21,6 +21,9 @@ export interface CounterProps {
   duration?: number;
   start?: string;
   className?: string;
+  prefixClassName?: string;
+  /** Classes for a "+" in the suffix. */
+  plusClassName?: string;
 }
 
 export function formatCount(
@@ -48,6 +51,8 @@ export function Counter({
   duration = 2,
   start = 'top 90%',
   className,
+  prefixClassName,
+  plusClassName,
 }: CounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const digitsRef = useRef<HTMLSpanElement>(null);
@@ -89,9 +94,10 @@ export function Counter({
     <span ref={ref} className={cn('tabular-nums', className)} data-counter="">
       <span className="sr-only">{`${prefix}${final}${suffix}`}</span>
       <span aria-hidden="true">
-        {prefix}
+        {prefix && <span className={prefixClassName}>{prefix}</span>}
         <span ref={digitsRef}>{final}</span>
-        {suffix}
+        {suffix.replace('+', '')}
+        {suffix.includes('+') && <span className={plusClassName}>+</span>}
       </span>
     </span>
   );

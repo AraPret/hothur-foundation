@@ -190,6 +190,21 @@ floating Donate → cookie notice → custom cursor. Pages render their content 
 - **Routes with dynamic params** need `generateStaticParams` (or a Suspense boundary), because the
   header reads the pathname.
 
+### Home hero (master plan §6.1, §8)
+
+`HeroSlider` (`components/hero/`) is a 13-slide carousel. Embla owns the index on an invisible drag
+layer; what you see is either the WebGL petal dissolve (`SlideTransitionCanvas` → `HeroScene` →
+`shaders/petalDissolve.ts`) or, on low-end devices and with reduced motion, crossfading photos.
+
+- **Slide 1 is server HTML.** Its text must stay the same elements when it animates in: replacing
+  them after the preloader makes them the (late) LCP element.
+- **Autoplay** (6.5s) stops for the pause button, keyboard focus, pointer activity, a hidden tab and
+  scrolling away. Moving the mouse over the photo pauses it until the pointer rests for 3s
+  (`HOVER_IDLE_MS`); over the controls it stays paused. With reduced motion it starts paused.
+- **Testing:** `?lowend=1` forces the photo fallback, `?lowend=0` forces WebGL. Browsers that render
+  WebGL in software (headless Chromium, machines with no GPU) count as low-end.
+- **Large photos** go through `wixFit()`, which asks Wix for a smaller copy.
+
 ## Content (master plan §1, §10)
 
 Pages get content only through `src/lib/content.ts`: `getSiteSettings()`, `getHeroSlides()`,
@@ -253,7 +268,7 @@ src/
     layout/               Header, mega menu, mobile menu, search, footer, cursor, cookie notice
     preloader/            Bloom preloader: Preloader, BloomSVG, useAssetProgress, context, CSS
     transitions/          TricolourWipe, PageEnter
-    hero/                 Home hero (HeroFirstSlide: server-rendered first slide, LCP image)
+    hero/                 Home hero: slider, WebGL transition, progress ring, thumbnails
     three/                LazyCanvas, SceneCanvas, scenes/, shaders/ (glsl helper)
     sections/             Page sections
     cards/                Card components
