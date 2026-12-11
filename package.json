@@ -14,6 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check:contrast": "node scripts/check-contrast.ts",
     "content:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/content-audit.ts",
+    "blur": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-blur.ts",
+    "analyze": "next experimental-analyze",
     "logo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/trim-logo.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

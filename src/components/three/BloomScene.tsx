@@ -13,7 +13,7 @@ import {
   type ShaderMaterial,
 } from 'three';
 
-import { MapPinLabel } from '@/components/sections/ReachMap';
+import { MapPinLabel } from '@/components/sections/MapPinLabel';
 import { PIN_COLOR, type MapPin } from '@/content/reach';
 import { useIsTouch } from '@/hooks/useIsTouch';
 

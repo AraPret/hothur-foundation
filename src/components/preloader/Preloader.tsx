@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 
 import { useLenis } from '@/components/motion/SmoothScrollProvider';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -53,10 +53,12 @@ function lockPage(setLocked: (locked: boolean) => void): () => void {
   const html = document.documentElement;
   const previousOverflow = html.style.overflow;
   html.style.overflow = 'hidden';
-  setLocked(true);
+  // As transitions: an urgent context update during hydration makes React hydrate the whole page
+  // in one long blocking task instead of small slices.
+  startTransition(() => setLocked(true));
   return () => {
     html.style.overflow = previousOverflow;
-    setLocked(false);
+    startTransition(() => setLocked(false));
   };
 }
 
@@ -122,9 +124,11 @@ export function Preloader() {
         if (finished) return;
         finished = true;
         unlock();
-        if (moveFocus) setFocusAfterDone(true);
-        setPhase('done');
-        markDone();
+        startTransition(() => {
+          if (moveFocus) setFocusAfterDone(true);
+          setPhase('done');
+          markDone();
+        });
       };
 
       // Hydration so late that the CSS fallback has already taken over: done straight away.

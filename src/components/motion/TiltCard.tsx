@@ -1,11 +1,10 @@
 'use client';
 
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
-import type { PointerEvent, ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 
 import { useIsTouch } from '@/hooks/useIsTouch';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { spring } from '@/lib/motion-tokens';
+import { gsap, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 
 export interface TiltCardProps {
@@ -18,56 +17,60 @@ export interface TiltCardProps {
 }
 
 /**
- * 3D tilt toward the pointer (rotateX/rotateY ±max°) with an optional glare highlight, using
- * Framer Motion. Off on touch devices and with reduced motion, where the card renders flat.
+ * 3D tilt toward the pointer (rotateX/rotateY ±max°) with an optional glare highlight. Off on
+ * touch devices and with reduced motion, where the card renders flat.
  */
 export function TiltCard({ children, max = 8, glare = true, className }: TiltCardProps) {
+  const ref = useRef<HTMLDivElement>(null);
   const isTouch = useIsTouch();
   const reduced = useReducedMotion();
   const enabled = !isTouch && !reduced;
 
-  // Pointer position over the card, 0..1 on each axis (0.5 = centre).
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const rotateX = useSpring(useTransform(py, [0, 1], [max, -max]), spring);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-max, max]), spring);
-  const glareX = useTransform(px, (v) => `${v * 100}%`);
-  const glareY = useTransform(py, (v) => `${v * 100}%`);
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX} ${glareY}, rgb(255 255 255 / 0.18), transparent 55%)`;
-  const glareOpacity = useSpring(0, spring);
-
-  if (!enabled) {
-    return <div className={cn('relative', className)}>{children}</div>;
-  }
-
-  const onMove = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    px.set((event.clientX - rect.left) / rect.width);
-    py.set((event.clientY - rect.top) / rect.height);
-  };
-  const onLeave = () => {
-    px.set(0.5);
-    py.set(0.5);
-    glareOpacity.set(0);
-  };
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!enabled || !el) return;
+      let tilt: { x: gsap.QuickToFunc; y: gsap.QuickToFunc } | undefined;
+      const onMove = (event: PointerEvent) => {
+        const rect = el.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width;
+        const py = (event.clientY - rect.top) / rect.height;
+        const vars = { duration: 0.6, ease: 'power3.out' };
+        // Set up on first touch, not at load: it makes the browser measure the page.
+        if (!tilt) gsap.set(el, { transformPerspective: 900 });
+        tilt ??= { x: gsap.quickTo(el, 'rotationX', vars), y: gsap.quickTo(el, 'rotationY', vars) };
+        tilt.x(max * (1 - 2 * py));
+        tilt.y(max * (2 * px - 1));
+        el.style.setProperty('--gx', `${px * 100}%`);
+        el.style.setProperty('--gy', `${py * 100}%`);
+      };
+      const onLeave = () => {
+        tilt?.x(0);
+        tilt?.y(0);
+      };
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerleave', onLeave);
+      return () => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerleave', onLeave);
+      };
+    },
+    { dependencies: [enabled, max], revertOnUpdate: true },
+  );
 
   return (
-    <motion.div
-      onPointerMove={onMove}
-      onPointerEnter={() => glareOpacity.set(1)}
-      onPointerLeave={onLeave}
-      style={{ rotateX, rotateY, transformPerspective: 900 }}
-      className={cn('relative [transform-style:preserve-3d]', className)}
-      data-tilt=""
+    <div
+      ref={ref}
+      className={cn('group/tilt relative', className)}
+      data-tilt={enabled ? '' : undefined}
     >
       {children}
-      {glare && (
-        <motion.div
+      {enabled && glare && (
+        <div
           aria-hidden="true"
-          style={{ background: glareBg, opacity: glareOpacity }}
-          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] mix-blend-soft-light"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[radial-gradient(circle_at_var(--gx,50%)_var(--gy,50%),rgb(255_255_255/0.18),transparent_55%)] opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover/tilt:opacity-100"
         />
       )}
-    </motion.div>
+    </div>
   );
 }

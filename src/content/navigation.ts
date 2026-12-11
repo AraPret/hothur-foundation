@@ -15,7 +15,7 @@ export const ROUTES = {
   press: '/media/press',
   albums: '/media/albums',
   contact: '/contact',
-  donate: '/donate',
+  donate: '/get-involved/donate',
   volunteer: '/volunteer',
   partner: '/partner',
 } as const;

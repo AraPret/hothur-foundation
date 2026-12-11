@@ -1,13 +1,12 @@
 'use client';
 
-import { animate } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, ViewTransition, type ReactNode } from 'react';
 
 import { useLenis } from '@/components/motion/SmoothScrollProvider';
 import { prefersReducedMotion } from '@/hooks/useReducedMotion';
 import { ScrollTrigger } from '@/lib/gsap';
-import { duration, ease } from '@/lib/motion-tokens';
+import { duration } from '@/lib/motion-tokens';
 
 import { WIPE } from './constants';
 
@@ -26,7 +25,7 @@ if (typeof window !== 'undefined') {
  *
  * Progressive enhancement: where the View Transitions API exists, <ViewTransition> keeps a
  * snapshot of the old page on screen until the bands cover it (CSS in globals.css). Elsewhere,
- * and on back/forward, only the Framer Motion animation plays.
+ * and on back/forward, only this entrance plays.
  */
 export function PageEnter({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -60,20 +59,18 @@ export function PageEnter({ children }: { children: ReactNode }) {
     }
 
     const reduced = prefersReducedMotion();
-    el.style.opacity = '0';
     const entrance = reduced
-      ? animate(el, { opacity: [0, 1] }, { duration: 0.15 })
-      : animate(
-          el,
-          { opacity: [0, 1], y: [24, 0] },
-          { duration: duration.base, delay: WIPE.covered, ease: ease.easeOutExpo },
+      ? el.animate({ opacity: [0, 1] }, { duration: 150 })
+      : el.animate(
+          { opacity: [0, 1], transform: ['translateY(24px)', 'none'] },
+          {
+            duration: duration.base * 1000,
+            delay: WIPE.covered * 1000,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'backwards', // hidden through the delay; nothing left behind afterwards
+          },
         );
-    entrance.then(() => {
-      // Leave no transform behind: it would trap position: fixed children.
-      el.style.opacity = '';
-      el.style.transform = '';
-      ScrollTrigger.refresh();
-    });
+    entrance.finished.then(() => ScrollTrigger.refresh()).catch(() => undefined);
   }, [pathname]);
 
   return (

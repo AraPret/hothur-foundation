@@ -11,7 +11,7 @@ import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
 import type { Cause } from '@/content/types';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createIdleMotion } from '@/lib/motion';
 
 /** Scroll this far towards the next card (in cards) and it carries on there; less returns. */
 const SNAP_AFTER = 0.12;
@@ -42,7 +42,7 @@ export function CausesScroller({ causes }: { causes: Cause[] }) {
 
   useGSAP(
     () => {
-      createResponsiveMotion(root.current, {
+      const motion = createIdleMotion(root.current, {
         desktop: () => {
           const pinned = pin.current;
           const row = track.current;
@@ -60,6 +60,7 @@ export function CausesScroller({ causes }: { causes: Cause[] }) {
               start: 'top top',
               end: () => `+=${distance()}`,
               pin: true,
+              refreshPriority: 1, // it adds height: measure it before whatever is below
               scrub: 1,
               invalidateOnRefresh: true,
               onUpdate: (self) => showProgress(self.progress),
@@ -117,6 +118,7 @@ export function CausesScroller({ causes }: { causes: Cause[] }) {
         },
         mobile: () => {}, // native scrolling
       });
+      return motion.revert;
     },
     { scope: root, dependencies: [causes.length, scrollTo] },
   );

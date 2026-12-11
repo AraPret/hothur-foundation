@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
 import { TricolourWipe } from '@/components/transitions/TricolourWipe';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { fontVariables } from '@/lib/fonts';
 import { defaultMetadata } from '@/lib/seo';
 import { cn } from '@/lib/utils';
@@ -22,9 +20,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     // The preloader locks scrolling (style) and adds `js-preloader` to <html> before hydration.
     <html lang="en-IN" className={cn('dark h-full', fontVariables)} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
+        {children}
         <TricolourWipe />
-        <Toaster />
       </body>
     </html>
   );

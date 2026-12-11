@@ -7,7 +7,7 @@ import type { Initiative } from '@/content/types';
 /** Our initiatives (master plan §6.1, item 6): three columns on desktop, a swipeable row below. */
 export function InitiativesSection({ initiatives }: { initiatives: Initiative[] }) {
   return (
-    <Section id="initiatives" theme="dark" aria-labelledby="initiatives-heading">
+    <Section deferred id="initiatives" theme="dark" aria-labelledby="initiatives-heading">
       <SectionHeading
         id="initiatives-heading"
         eyebrow="Our initiatives"

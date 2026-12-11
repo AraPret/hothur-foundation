@@ -4,7 +4,7 @@ import { useRef, type RefObject } from 'react';
 
 import { HeadingLines } from '@/components/ui/heading-lines';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createLazyMotion, createResponsiveMotion, whenReached } from '@/lib/motion';
 import { duration, stagger } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
@@ -60,8 +60,12 @@ export function SplitHeading({
       const el = ref.current;
       if (!el) return;
 
-      createResponsiveMotion(el, {
+      // Headings revealed by scrolling set themselves up only when they come near.
+      const create = trigger === 'scroll' ? createLazyMotion : createResponsiveMotion;
+      const motion = create(el, {
         desktop: () => {
+          let reached = trigger === 'mount';
+          let timeline: gsap.core.Timeline | undefined;
           const splitText = SplitText.create(el, {
             type: 'lines,words,chars',
             mask: 'lines',
@@ -69,12 +73,8 @@ export function SplitHeading({
             // Accessible name stays the plain sentence; the split pieces are aria-hidden.
             aria: 'auto',
             onSplit(self) {
-              const tl = gsap.timeline({
-                paused: trigger === 'manual',
-                delay,
-                scrollTrigger:
-                  trigger === 'scroll' ? { trigger: el, start: 'top 85%', once: true } : undefined,
-              });
+              const tl = gsap.timeline({ paused: !reached, delay });
+              timeline = tl;
               tl.from(self[split], {
                 yPercent: 110,
                 duration: duration.slow,
@@ -85,13 +85,22 @@ export function SplitHeading({
               return tl;
             },
           });
+          const cancel =
+            trigger === 'scroll'
+              ? whenReached(el, 'top 85%', () => {
+                  reached = true; // also plays the timeline of any later re-split
+                  timeline?.play();
+                })
+              : undefined;
           return () => {
+            cancel?.();
             splitText.revert();
             if (timelineRef) timelineRef.current = null;
           };
         },
         // reduced: leave the heading untouched.
       });
+      return () => motion.revert();
     },
     { scope: ref, dependencies: [split, trigger, delay, highlight, textKey], revertOnUpdate: true },
   );

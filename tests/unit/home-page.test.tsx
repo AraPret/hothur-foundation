@@ -1,8 +1,13 @@
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import HomePage from '@/app/(site)/page';
 import { SmoothScrollProvider } from '@/components/motion/SmoothScrollProvider';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: () => {} }),
+}));
 
 /** The server HTML: what visitors get before, or without, JavaScript. */
 async function serverHtml() {
@@ -14,9 +19,10 @@ async function serverHtml() {
 }
 
 describe('HomePage (server HTML)', () => {
-  it('shows the first hero slide and only its text', async () => {
+  it('has one h1, and the first hero slide with only its text', async () => {
     const html = await serverHtml();
-    const headings = html.querySelectorAll('h1');
+    expect(html.querySelectorAll('h1')).toHaveLength(1);
+    const headings = html.querySelectorAll('#hero h2');
     expect(headings).toHaveLength(1);
     expect(headings[0]?.textContent).toBe('Every Hand Lifts a Life');
   });

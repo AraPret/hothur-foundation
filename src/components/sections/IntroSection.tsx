@@ -13,7 +13,7 @@ const STEPS = ['Listen', 'Empower', 'Rebuild'];
 /** Who we are (master plan §6.1, item 4). */
 export function IntroSection() {
   return (
-    <Section theme="light" aria-labelledby="intro-heading" className="overflow-hidden">
+    <Section deferred theme="light" aria-labelledby="intro-heading" className="overflow-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-[10%] -left-[12%] w-[min(90vw,720px)] opacity-[0.08]"

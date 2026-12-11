@@ -14,7 +14,7 @@ structural changes (§9 covers project setup and architecture).
 | Language  | TypeScript (strict, `noUncheckedIndexedAccess`)                      |
 | Styling   | Tailwind CSS v4, shadcn/ui (new-york, neutral, CSS variables)        |
 | 3D        | three, @react-three/fiber, @react-three/drei                         |
-| Motion    | GSAP + @gsap/react, Lenis smooth scroll, Motion (`motion/react`)     |
+| Motion    | GSAP + @gsap/react, Lenis smooth scroll                              |
 | Carousel  | Embla (+ autoplay)                                                   |
 | CMS       | Sanity via next-sanity, @sanity/image-url, @portabletext/react       |
 | Forms     | react-hook-form + zod                                                |
@@ -44,24 +44,28 @@ pnpm dev           # http://localhost:3000
 
 ## Scripts
 
-| Script                | What it does                                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`            | Start the dev server (Turbopack)                                                                                               |
-| `pnpm build`          | Production build                                                                                                               |
-| `pnpm start`          | Serve the production build                                                                                                     |
-| `pnpm lint`           | ESLint                                                                                                                         |
-| `pnpm typecheck`      | `next typegen` (route types) + `tsc --noEmit`                                                                                  |
-| `pnpm logo`           | Trim `brand/hothur-logo-source.png` → logo PNG + favicons (`--placeholder` to fake)                                            |
-| `pnpm check:contrast` | WCAG contrast check of the colour tokens (fails < 4.5:1)                                                                       |
-| `pnpm content:audit`  | Lists every TODO, placeholder, fact to verify and missing photo consent in `src/content` (`--strict` exits 1 while any remain) |
-| `pnpm format`         | Prettier write (`format:check` to verify)                                                                                      |
-| `pnpm test`           | Vitest unit tests (`test:watch` for watch)                                                                                     |
-| `pnpm e2e`            | Playwright e2e tests (starts the dev server)                                                                                   |
+| Script                               | What it does                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                           | Start the dev server (Turbopack)                                                                                               |
+| `pnpm build`                         | Production build                                                                                                               |
+| `pnpm start`                         | Serve the production build                                                                                                     |
+| `pnpm lint`                          | ESLint                                                                                                                         |
+| `pnpm typecheck`                     | `next typegen` (route types) + `tsc --noEmit`                                                                                  |
+| `pnpm logo`                          | Trim `brand/hothur-logo-source.png` → logo PNG + favicons (`--placeholder` to fake)                                            |
+| `pnpm check:contrast`                | WCAG contrast check of the colour tokens (fails < 4.5:1)                                                                       |
+| `pnpm content:audit`                 | Lists every TODO, placeholder, fact to verify and missing photo consent in `src/content` (`--strict` exits 1 while any remain) |
+| `pnpm format`                        | Prettier write (`format:check` to verify)                                                                                      |
+| `pnpm test`                          | Vitest unit tests (`test:watch` for watch)                                                                                     |
+| `pnpm e2e`                           | Playwright e2e tests (starts the dev server)                                                                                   |
+| `pnpm blur`                          | Rebuild the blurred photo previews in `src/content/blur.json` (after adding photos)                                            |
+| `pnpm analyze`                       | Explore the JavaScript bundles (Next.js analyzer)                                                                              |
+| `npx --yes @lhci/cli@0.17.0 autorun` | Lighthouse budgets from `lighthouserc.json` (build first)                                                                      |
 
 First-time e2e setup: `pnpm exec playwright install chromium`.
 
 A Husky pre-commit hook runs ESLint `--fix` and Prettier on staged files. CI
-(`.github/workflows/ci.yml`) runs install → typecheck → contrast → lint → test → build on every push and PR.
+(`.github/workflows/ci.yml`) runs install → typecheck → contrast → lint → test → build on every push and PR, plus the e2e tests
+and the Lighthouse budgets on the production build.
 
 ## Design system
 
@@ -108,23 +112,27 @@ Chakra blue/violet accents. All tokens live in `src/styles/globals.css`; preview
 
 Each library has one job (§7.1):
 
-| Library                                          | Used for                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| **Lenis** (`SmoothScrollProvider`, `useLenis()`) | Smooth scrolling only. Driven by GSAP's ticker, so ScrollTrigger updates in the same frame. Off with reduced motion. |
-| **GSAP** (`@/lib/gsap`)                          | Scroll-linked timelines, pinning, preloader, text reveals (SplitText), counters, DrawSVG.                            |
-| **Motion** (`motion/react`)                      | Component state: hover/tap, menus, modals, layout animations, page transitions.                                      |
-| **R3F** (`LazyCanvas`)                           | 3D scenes only.                                                                                                      |
+| Library                                          | Used for                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Lenis** (`SmoothScrollProvider`, `useLenis()`) | Smooth scrolling only. Driven by GSAP's ticker, so ScrollTrigger updates in the same frame. Off with reduced motion.           |
+| **GSAP** (`@/lib/gsap`)                          | Scroll-linked timelines, pinning, preloader, text reveals (SplitText), counters, DrawSVG.                                      |
+| **CSS**                                          | Component state: hover, menus, panels, page wipe. `motion/react` is **not** used in shared code: it adds ~55 KB to every page. |
+| **R3F** (`LazyCanvas`)                           | 3D scenes only.                                                                                                                |
 
 Rules:
 
 - Import GSAP only from `@/lib/gsap`, and create tweens and ScrollTriggers only inside `useGSAP()`.
-  Wrap them in `createResponsiveMotion()` (`@/lib/motion`) so desktop, mobile and reduced-motion
+  Wrap them in `createLazyMotion()` (sets up near the viewport), `createIdleMotion()` (when the
+  browser is free) or `createResponsiveMotion()` (now), all in `@/lib/motion`, so desktop, mobile and reduced-motion
   variants revert cleanly. Animate with `from()`/`fromTo()` so the natural DOM state is the final
   state, which is also what reduced-motion users see.
 - Primitives live in `src/components/motion`: `SplitHeading`, `Reveal`, `ImageReveal`, `Counter`,
   `Parallax`, `Magnetic`, `TiltCard`, `Marquee`. `SectionHeading animate` uses `SplitHeading`.
+- **One-off reveals** use `whenReached()` with a paused tween, never ScrollTrigger's `once: true`: a
+  trigger that removes itself during a refresh crashes ScrollTrigger and leaves content hidden.
 - Every 3D scene goes through `<LazyCanvas fallback={…}>`. It shows the fallback on low-end devices
-  (`useIsLowEnd`) and with reduced motion, loads three.js only near the viewport, pauses rendering
+  (`useIsLowEnd`) and with reduced motion, waits for the visitor's first move or scroll (`useIntent`),
+  loads three.js only near the viewport, pauses rendering
   off-screen, and releases the WebGL context when its route is hidden.
 - Next.js keeps recently visited routes mounted but hidden (`<Activity>`, from `cacheComponents`).
   Effects are cleaned up, the DOM stays. Anything holding a resource beyond an effect must release
@@ -163,7 +171,8 @@ WebGL scene 25%. Then the hands part and the core opens into a circle that revea
 - **Hero contract:** the hero's first image is rendered with next/image `preload`,
   `fetchPriority="high"` and `data-hero-first`. If the hero mounts WebGL, it puts `data-hero-gl`
   on an element and dispatches `hero:gl-ready` after its first frame. Without the marker, the
-  preloader doesn't wait for WebGL.
+  preloader doesn't wait for WebGL: the home hero has no marker, as its WebGL starts at the first
+  interaction.
 
 Micro-loaders (§4.6): `<ChakraSpinner>`, `<Skeleton>` (token tint with a shimmer, still under reduced
 motion) and `<ImageWithLQIP>` (blurred preview or shimmer, then fade-in, no layout shift).
@@ -217,6 +226,18 @@ layer; what you see is either the WebGL petal dissolve (`SlideTransitionCanvas` 
   `.reach-stage` in globals.css and `stageRect()` in BloomScene must agree.
 - **The map of India** comes from `scripts/build-india-map.ts`, which explains the source. It must
   show India's official boundaries: never swap in a generic outline.
+
+### Keeping the homepage fast
+
+- **`<Section deferred>`** (`cv-auto`) skips rendering a section until it is near. Use it below the fold.
+- Wrap non-urgent updates of page-wide context in `startTransition`, or React has to hydrate the
+  whole page at once.
+- Never check WebGL support during load: creating a context can take over a second.
+- New photos: run `pnpm blur`. New pages: add them to `src/app/sitemap.ts`.
+- On Windows, measure Lighthouse with `--disable-gpu`: some graphics drivers add a second of fake work.
+
+Manual checks are in [docs/qa-home.md](docs/qa-home.md); what is missing for launch is in
+[docs/launch-blockers.md](docs/launch-blockers.md).
 
 ## Content (master plan §1, §10)
 

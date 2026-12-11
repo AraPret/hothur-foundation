@@ -21,7 +21,7 @@ import type { HeroSlide } from '@/content/types';
 import { useInView } from '@/hooks/useInView';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createIdleMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { ChakraProgressRing } from './ChakraProgressRing';
@@ -154,7 +154,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
-      createResponsiveMotion(root.current, {
+      const motion = createIdleMotion(root.current, {
         desktop: () => {
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
@@ -176,6 +176,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           };
         },
       });
+      return motion.revert;
     },
     { scope: root },
   );
@@ -196,7 +197,6 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       ref={setRoot}
       id="hero"
       data-theme="dark"
-      data-hero-gl=""
       data-visual={webgl ? 'webgl' : 'photos'}
       data-playing={playing || undefined}
       aria-roledescription="carousel"

@@ -35,7 +35,8 @@ function heroImageReady(): Promise<unknown> {
 }
 
 function heroGlReady(): Promise<unknown> {
-  if (detectLowEnd() || prefersReducedMotion() || !document.querySelector(HERO_GL_MARKER)) {
+  // The marker first: detectLowEnd() starts the graphics driver, which can block for over a second.
+  if (!document.querySelector(HERO_GL_MARKER) || prefersReducedMotion() || detectLowEnd()) {
     return Promise.resolve();
   }
   return new Promise((resolve) => {

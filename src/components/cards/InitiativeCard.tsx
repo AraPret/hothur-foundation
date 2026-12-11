@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { TiltCard } from '@/components/motion/TiltCard';
 import { buttonVariants } from '@/components/ui/button-variants';
 import type { Initiative } from '@/content/types';
+import { blurProps } from '@/lib/image';
 import { cn } from '@/lib/utils';
 
 const GLOW: Record<Initiative['slug'], string> = {
@@ -26,6 +27,7 @@ export function InitiativeCard({ initiative }: { initiative: Initiative }) {
           <Image
             src={initiative.image.src}
             alt={initiative.image.alt}
+            {...blurProps(initiative.image)}
             fill
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 60vw, 85vw"
             className="object-cover transition-transform duration-700 ease-out-expo group-hover/card:scale-105 motion-reduce:transition-none"

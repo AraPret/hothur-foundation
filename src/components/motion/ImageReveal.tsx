@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion, whenVisible } from '@/lib/motion';
+import { createLazyMotion, whenReached, whenVisible } from '@/lib/motion';
 import { duration } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
@@ -36,13 +36,12 @@ export function ImageReveal({
       const frame = ref.current;
       const media = mediaRef.current;
       if (!frame || !media) return;
-      createResponsiveMotion(frame, {
+      return createLazyMotion(frame, {
         desktop: () => {
           const tl = gsap.timeline({
             delay,
             defaults: { duration: duration.cinematic, ease: 'expo.out' },
-            paused: trigger === 'visible',
-            scrollTrigger: trigger === 'scroll' ? { trigger: frame, start, once: true } : undefined,
+            paused: true,
           });
           tl.fromTo(
             frame,
@@ -50,9 +49,12 @@ export function ImageReveal({
             { clipPath: 'inset(0% 0% 0% 0%)', clearProps: 'clipPath' },
           ).fromTo(media, { scale: 1.2 }, { scale: 1, clearProps: 'scale' }, 0);
           // Watch the parent: the frame itself is clipped to nothing until it plays.
-          if (trigger === 'visible') return whenVisible(frame.parentElement, () => tl.play());
+          const play = () => tl.play();
+          return trigger === 'visible'
+            ? whenVisible(frame.parentElement, play)
+            : whenReached(frame.parentElement, start, play);
         },
-      });
+      }).revert;
     },
     { scope: ref, dependencies: [delay, start, trigger], revertOnUpdate: true },
   );

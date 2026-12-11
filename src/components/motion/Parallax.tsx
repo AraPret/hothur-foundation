@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createLazyMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export interface ParallaxProps {
@@ -40,7 +40,8 @@ export function Parallax({ children, speed = 10, mobile = false, className }: Pa
           },
         );
       };
-      createResponsiveMotion(outer, { desktop: animate, mobile: mobile ? animate : () => {} });
+      return createLazyMotion(outer, { desktop: animate, mobile: mobile ? animate : () => {} })
+        .revert;
     },
     { scope: ref, dependencies: [speed, mobile], revertOnUpdate: true },
   );

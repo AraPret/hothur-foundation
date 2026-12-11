@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 
 export const SITE_NAME = 'Hothur Foundation';
 export const SITE_TAGLINE = 'Every Hand Lifts a Life';
-// TODO(§1.1): replace with the exact mission statement from the master plan.
+/** Under 155 characters, so search results show all of it. */
 export const SITE_DESCRIPTION =
-  'Hothur Foundation works to lift lives through education, healthcare and community support — because every hand that helps lifts a life.';
+  'Since 2011 Hothur Foundation has uplifted the economically backward with education, medical aid and care for acid attack survivors across India.';
 
 export function getSiteUrl(): URL {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000');

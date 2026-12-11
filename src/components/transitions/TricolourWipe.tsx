@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
@@ -14,6 +13,7 @@ const BANDS = [CHAKRA_COLORS.saffron, CHAKRA_COLORS.ivory, CHAKRA_COLORS.green];
 
 /**
  * The Tricolour Wipe (master plan §4.5): three diagonal bands sweep across on every route change.
+ * The animation is CSS (`wipe-*` in globals.css), so it costs the initial bundle almost nothing.
  *
  * It follows the pathname from the root layout rather than living in a template, because
  * templates only remount for their own segment (/causes/a → /causes/b would not) and
@@ -40,25 +40,22 @@ export function TricolourWipe() {
       style={{ viewTransitionName: 'tricolour-wipe' }}
     >
       {BANDS.map((color, i) => (
-        <motion.div
+        <div
           key={color}
-          className="absolute inset-y-0 -left-[30%] w-[160%]"
-          style={{ backgroundColor: color, skewX: -12 }}
-          // ±100% of 160vw parks a band just off screen, skew included, even on tall phones.
-          initial={{ x: '-100%' }}
-          animate={{ x: '100%' }}
-          transition={{ duration: WIPE.band, delay: i * WIPE.stagger, ease: [0.65, 0, 0.35, 1] }}
-          onAnimationComplete={i === BANDS.length - 1 ? () => setFinished(nav.id) : undefined}
+          className="wipe-band absolute inset-y-0 -left-[30%] w-[160%]"
+          style={{
+            backgroundColor: color,
+            animationDuration: `${WIPE.band}s`,
+            animationDelay: `${i * WIPE.stagger}s`,
+          }}
+          onAnimationEnd={i === BANDS.length - 1 ? () => setFinished(nav.id) : undefined}
         />
       ))}
-      <motion.div
-        className="absolute inset-0 grid place-items-center"
-        initial={{ scale: 0, rotate: 0 }}
-        animate={{ scale: [0, 1, 1, 0], rotate: 180 }}
-        transition={{ duration: WIPE.total, ease: 'linear', times: [0.3, 0.45, 0.6, 0.75] }}
-      >
-        <ChakraFlower size={72} decorative />
-      </motion.div>
+      <div className="absolute inset-0 grid place-items-center">
+        <div className="wipe-flower" style={{ animationDuration: `${WIPE.total}s` }}>
+          <ChakraFlower size={72} decorative />
+        </div>
+      </div>
     </div>
   );
 }

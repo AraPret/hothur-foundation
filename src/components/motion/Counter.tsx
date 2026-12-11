@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion, whenVisible } from '@/lib/motion';
+import { createLazyMotion, whenReached, whenVisible } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export interface CounterProps {
@@ -21,7 +21,7 @@ export interface CounterProps {
   duration?: number;
   start?: string;
   /**
-   * scroll = ScrollTrigger at `start` (default) · visible = when it is actually on screen, which
+   * scroll = when it reaches `start` (default) · visible = when it is actually on screen, which
    * also works inside horizontal scrollers.
    */
   trigger?: 'scroll' | 'visible';
@@ -68,7 +68,7 @@ export function Counter({
     () => {
       const digits = digitsRef.current;
       if (!digits) return;
-      createResponsiveMotion(ref.current, {
+      return createLazyMotion(ref.current, {
         desktop: () => {
           const state = { n: 0 };
           const render = () => {
@@ -76,22 +76,24 @@ export function Counter({
           };
           render();
           const tween = gsap.to(state, {
-            paused: trigger === 'visible',
+            paused: true,
             n: value,
             duration,
             ease: 'expo.out',
             onUpdate: render,
-            scrollTrigger:
-              trigger === 'scroll' ? { trigger: ref.current, start, once: true } : undefined,
           });
-          const stop = trigger === 'visible' ? whenVisible(ref.current, () => tween.play()) : null;
+          const play = () => tween.play();
+          const stop =
+            trigger === 'visible'
+              ? whenVisible(ref.current, play)
+              : whenReached(ref.current, start, play);
           // If the branch is reverted (e.g. reduced motion turned on), show the final value again.
           return () => {
-            stop?.();
+            stop();
             digits.textContent = final;
           };
         },
-      });
+      }).revert;
     },
     {
       scope: ref,

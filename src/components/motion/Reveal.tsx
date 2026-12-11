@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createLazyMotion, whenReached } from '@/lib/motion';
 import { stagger as staggerTokens } from '@/lib/motion-tokens';
 
 export interface RevealProps {
@@ -13,7 +13,7 @@ export interface RevealProps {
   /** Starting offset in px. Default 40. */
   y?: number;
   delay?: number;
-  /** ScrollTrigger start. Default 'top 85%'. */
+  /** Where on the screen it starts. Default 'top 85%'. */
   start?: string;
   as?: 'div' | 'section' | 'ul' | 'ol';
   className?: string;
@@ -35,18 +35,19 @@ export function Reveal({
     () => {
       const el = ref.current;
       if (!el) return;
-      createResponsiveMotion(el, {
+      return createLazyMotion(el, {
         desktop: () => {
           const targets = stagger ? Array.from(el.children) : el;
-          gsap.from(targets, {
+          const tween = gsap.from(targets, {
+            paused: true,
             y,
             opacity: 0,
             delay,
             stagger: stagger === true ? staggerTokens.cards : stagger || 0,
-            scrollTrigger: { trigger: el, start, once: true },
           });
+          return whenReached(el, start, () => tween.play());
         },
-      });
+      }).revert;
     },
     { scope: ref, dependencies: [stagger, y, delay, start], revertOnUpdate: true },
   );

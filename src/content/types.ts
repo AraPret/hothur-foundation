@@ -39,6 +39,8 @@ export interface ContentImage {
   alt: string;
   width?: number;
   height?: number;
+  /** Tiny blurred preview (data URL), added by src/lib/blur.ts. */
+  blur?: string;
   /**
    * Publishing consent for identifiable people. `true` = recorded, `false` = people are
    * shown and consent is not yet recorded, `undefined` = no identifiable people (logos,
@@ -193,6 +195,7 @@ export interface Programme extends ContentFlags {
   number: number;
   slug: string;
   title: string;
+  category?: string;
   /** `YYYY-MM`. */
   date: string;
   /** Display form, e.g. `July 2025`. */

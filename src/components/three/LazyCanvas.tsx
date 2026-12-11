@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { useInView } from '@/hooks/useInView';
+import { useIntent } from '@/hooks/useIntent';
 import { useIsLowEnd } from '@/hooks/useIsLowEnd';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/utils';
@@ -36,7 +37,19 @@ export interface LazyCanvasProps extends Omit<SceneCanvasProps, 'frameloop'> {
  * - Stops rendering when off-screen (frameloop 'never') and resumes ('always') when visible.
  * - Releases the WebGL context when its route is hidden by client-side navigation.
  */
-export function LazyCanvas({
+/** 3D waits for the visitor's first move, tap or scroll (useIntent), so it never slows loading. */
+export function LazyCanvas(props: LazyCanvasProps) {
+  const intent = useIntent();
+  // Even checking what the GPU can do costs a WebGL context, so that waits too.
+  if (intent) return <ActiveCanvas {...props} />;
+  return (
+    <div className={cn('relative', props.className)} data-lazy-canvas="pending">
+      {props.fallback}
+    </div>
+  );
+}
+
+function ActiveCanvas({
   fallback,
   loading,
   forceFallback = false,

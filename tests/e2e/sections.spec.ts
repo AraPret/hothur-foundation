@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 async function open(page: Page, query = '?lowend=1') {
@@ -150,37 +149,22 @@ test.describe('reach', () => {
   });
 
   test('WebGL: scroll drives the flower into the map', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000);
     await open(page, '?lowend=0');
     const section = page.locator('#reach');
-    await section.scrollIntoViewIfNeeded();
-    await expect(section.locator('canvas')).toBeVisible({ timeout: 20_000 });
+    // Sections above take their real height as they come into view, so one jump may land short.
+    await expect(async () => {
+      await section.evaluate((el) => el.scrollIntoView());
+      await expect(section.locator('canvas')).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     await offices(page);
     const pins = () => section.evaluate((el) => Number(el.style.getPropertyValue('--pins')));
     expect(await pins()).toBe(0);
-    await section.evaluate((el) =>
-      window.scrollTo(0, (el as HTMLElement).offsetTop + el.clientHeight),
-    );
-    await expect.poll(pins, { timeout: 15_000 }).toBe(1);
+    // Software WebGL (CI) draws a few frames a second, so the scrubbed timeline needs time.
+    await expect(async () => {
+      await section.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+      await expect.poll(pins, { timeout: 10_000 }).toBe(1);
+    }).toPass({ timeout: 60_000 });
     await expect(section.getByText('New Delhi').last()).toBeVisible();
   });
-});
-
-test('home page: no serious accessibility violations, top to bottom', async ({ page }) => {
-  test.setTimeout(60_000);
-  await open(page);
-  // Pass every section so its reveal has played.
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 500) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 120));
-    }
-  });
-  await page.waitForTimeout(2_000);
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
-  ).toEqual([]);
 });

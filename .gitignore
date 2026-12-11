@@ -52,3 +52,6 @@ next-env.d.ts
 /studio/node_modules
 /studio/dist
 /studio/.sanity
+
+# Lighthouse CI reports
+.lighthouseci/

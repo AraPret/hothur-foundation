@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRightIcon } from 'lucide-react';
-import { motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -17,8 +16,6 @@ import {
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
 import { HEADER_NAV, isActive, ROUTES } from '@/content/navigation';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { duration, ease } from '@/lib/motion-tokens';
 import type { HeaderData } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
@@ -49,10 +46,9 @@ function Underline({ active }: { active: boolean }) {
 
 /**
  * Dropdown panel. Radix mounts it when its trigger opens and keeps it through the CSS fade-out;
- * Framer Motion plays the entrance.
+ * the entrance is CSS (`mega-panel`).
  */
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  const reduced = useReducedMotion();
   return (
     <NavigationMenuPrimitive.Content
       className={cn(
@@ -60,14 +56,11 @@ function Panel({ children, className }: { children: ReactNode; className?: strin
         className,
       )}
     >
-      <motion.div
-        initial={reduced ? false : { opacity: 0, y: 8, height: 0 }}
-        animate={{ opacity: 1, y: 0, height: 'auto' }}
-        transition={{ duration: duration.base, ease: ease.easeOutExpo }}
-        className="grain overflow-hidden rounded-panel border bg-elevated shadow-card"
-      >
-        {children}
-      </motion.div>
+      <div className="mega-panel">
+        <div className="grain min-h-0 overflow-hidden rounded-panel border bg-elevated shadow-card">
+          {children}
+        </div>
+      </div>
     </NavigationMenuPrimitive.Content>
   );
 }

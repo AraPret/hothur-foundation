@@ -40,6 +40,7 @@ export const programmes: Programme[] = [
     number: 200,
     slug: 'medical-aid-for-young-burn-patient',
     title: 'Medical Aid for Young Burn Patient',
+    category: 'Medical aid',
     date: '2025-07',
     dateLabel: 'July 2025',
     images: [
@@ -66,6 +67,7 @@ export const programmes: Programme[] = [
     number: 199,
     slug: 'medical-reimbursement-for-akkayamma',
     title: 'Medical Reimbursement for Akkayamma (Acid Attack Survivor)',
+    category: 'Medical aid',
     date: '2025-07',
     dateLabel: 'July 2025',
     images: [
@@ -92,6 +94,7 @@ export const programmes: Programme[] = [
     number: 198,
     slug: 'scholarship-aid-kirthana-and-ananya',
     title: 'Scholarship Aid (Kirthana and Ananya)',
+    category: 'Education',
     date: '2025-07',
     dateLabel: 'July 2025',
     images: [
@@ -123,6 +126,7 @@ export const programmes: Programme[] = [
     number: 197,
     slug: 'scholarship-aid-bindu-v',
     title: 'Scholarship Aid (Bindu V)',
+    category: 'Education',
     date: '2025-05',
     dateLabel: 'May 2025',
     images: [
@@ -149,6 +153,7 @@ export const programmes: Programme[] = [
     number: 196,
     slug: 'ration-kits-for-acid-attack-survivors-april-2025',
     title: '1 Month Ration Kits Distribution Program for Acid Attack Survivors',
+    category: 'Relief',
     date: '2025-04',
     dateLabel: 'April 2025',
     images: [
@@ -174,6 +179,7 @@ export const programmes: Programme[] = [
     number: 195,
     slug: 'medical-aid-for-maria-lilly-veronica-april-2025',
     title: 'Medical Aid for Maria Lilly Veronica (Acid Attack Survivor)',
+    category: 'Medical aid',
     date: '2025-04',
     dateLabel: 'April 2025',
     images: [
@@ -200,6 +206,7 @@ export const programmes: Programme[] = [
     number: 194,
     slug: 'medical-aid-for-manjula-st-johns-hospital',
     title: 'Medical Aid for Manjula (Acid Attack Survivor) at St. John’s Hospital',
+    category: 'Medical aid',
     date: '2025-04',
     dateLabel: 'April 2025',
     images: [
@@ -231,6 +238,7 @@ export const programmes: Programme[] = [
     number: 193,
     slug: 'medical-aid-for-anthonyamma-st-johns-hospital',
     title: 'Medical Aid for Anthonyamma (Acid Attack Survivor) at St. John’s Hospital',
+    category: 'Medical aid',
     date: '2025-04',
     dateLabel: 'April 2025',
     images: [

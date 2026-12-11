@@ -13,6 +13,8 @@ export interface MarqueeProps {
   /** Repeat the children inside each copy (for short content). Default 1. */
   repeat?: number;
   className?: string;
+  /** With reduced motion, wrap the items into a list instead of a row scrolled by hand. */
+  wrapWhenStill?: boolean;
   /** Accessible name for the region, e.g. "Our partners". */
   label?: string;
 }
@@ -30,16 +32,27 @@ export function Marquee({
   gap = '3rem',
   repeat = 1,
   className,
+  wrapWhenStill = false,
   label,
 }: MarqueeProps) {
   const copy = (hidden: boolean) => (
     <div
-      className="flex shrink-0 items-center"
+      className={cn(
+        'flex shrink-0 items-center',
+        wrapWhenStill && (hidden ? 'motion-reduce:hidden' : 'motion-reduce:shrink'),
+      )}
       style={{ gap, paddingRight: gap }}
       {...(hidden ? { 'aria-hidden': true, inert: true } : {})}
     >
       {Array.from({ length: repeat }, (_, i) => (
-        <div key={i} className="flex shrink-0 items-center" style={{ gap }}>
+        <div
+          key={i}
+          className={cn(
+            'flex shrink-0 items-center',
+            wrapWhenStill && 'motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:gap-y-3!',
+          )}
+          style={{ gap }}
+        >
           {children}
         </div>
       ))}
@@ -60,6 +73,7 @@ export function Marquee({
       <div
         className={cn(
           'flex w-max animate-marquee motion-reduce:animate-none',
+          wrapWhenStill && 'motion-reduce:w-auto motion-reduce:px-4 md:motion-reduce:px-16',
           'group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]',
         )}
         style={

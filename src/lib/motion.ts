@@ -1,6 +1,6 @@
 'use client';
 
-import { gsap } from './gsap';
+import { gsap, ScrollTrigger } from './gsap';
 
 /** Breakpoints for responsive motion (match Tailwind's lg). */
 export const MOTION_QUERIES = {
@@ -57,4 +57,94 @@ export function whenVisible(el: Element | null, callback: () => void): () => voi
   );
   observer.observe(el);
   return () => observer.disconnect();
+}
+
+/**
+ * Calls `callback` once, when the top of `el` gets to `start` ('top 85%' = 85% of the way down the
+ * screen) or is already past it. Returns a cancel.
+ *
+ * One-off reveals use this instead of ScrollTrigger's `once`: a trigger that removes itself while
+ * ScrollTrigger is re-measuring crashes it, and whatever had not been revealed yet stays hidden.
+ */
+export function whenReached(el: Element | null, start: string, callback: () => void): () => void {
+  if (!el) return () => {};
+  if (typeof IntersectionObserver === 'undefined') {
+    callback();
+    return () => {};
+  }
+  const line = Number.parseFloat(start.split(' ')[1] ?? '85');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting || e.boundingClientRect.bottom < 0)) return;
+      observer.disconnect();
+      callback();
+    },
+    { rootMargin: `0px 0px ${line - 100}% 0px` },
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
+/** Runs `callback` once `el` is within `margin` of the screen. Returns a cancel. */
+export function whenNear(el: Element | null, callback: () => void, margin = '60%'): () => void {
+  if (!el) return () => {};
+  if (typeof IntersectionObserver === 'undefined') {
+    callback();
+    return () => {};
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      callback();
+    },
+    { rootMargin: `${margin} 0px` },
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
+/** Runs `callback` when the main thread is free. Returns a cancel. */
+export function whenIdle(callback: () => void): () => void {
+  if (typeof requestIdleCallback === 'undefined') {
+    const id = setTimeout(callback, 200); // Safari
+    return () => clearTimeout(id);
+  }
+  const id = requestIdleCallback(callback, { timeout: 3000 });
+  return () => cancelIdleCallback(id);
+}
+
+/*
+ * Setting up every animation during hydration blocks the main thread for seconds on a phone
+ * (measuring and splitting text forces layout). These two put it off. Both return { revert },
+ * which must be called on cleanup: the work happens too late for useGSAP to capture it.
+ */
+
+/** For anything revealed by scrolling: sets up when `el` comes near the screen. */
+export function createLazyMotion(el: Element | null, options: ResponsiveMotion) {
+  let motion: gsap.MatchMedia | undefined;
+  const cancel = whenNear(el, () => {
+    motion = createResponsiveMotion(el, options);
+  });
+  return {
+    revert: () => {
+      cancel();
+      motion?.revert();
+    },
+  };
+}
+
+/** For anything that must exist before the visitor gets there (pins change the page height). */
+export function createIdleMotion(el: Element | null, options: ResponsiveMotion) {
+  let motion: gsap.MatchMedia | undefined;
+  const cancel = whenIdle(() => {
+    motion = createResponsiveMotion(el, options);
+    if (window.scrollY > 0) ScrollTrigger.refresh();
+  });
+  return {
+    revert: () => {
+      cancel();
+      motion?.revert();
+    },
+  };
 }

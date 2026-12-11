@@ -36,6 +36,7 @@ export const fraunces = Fraunces({
   style: ['italic'],
   variable: '--font-fraunces',
   display: 'swap',
+  preload: false, // one quote, far down the page
 });
 
 /** Apply on <html> so every font variable is available site-wide. */

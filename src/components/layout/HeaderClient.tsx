@@ -1,31 +1,30 @@
 'use client';
 
-import { SearchIcon } from 'lucide-react';
-import { motion } from 'motion/react';
+import { MenuIcon, SearchIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Logo } from '@/components/brand/Logo';
 import { TricolourLine } from '@/components/brand/TricolourLine';
 import { Magnetic } from '@/components/motion/Magnetic';
 import { useLenis } from '@/components/motion/SmoothScrollProvider';
+import { usePreloaderDone } from '@/components/preloader/PreloaderContext';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/content/navigation';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { HeaderData } from '@/lib/navigation';
-import { duration, ease } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
 import { MainNav } from './MainNav';
-import { MobileMenu } from './MobileMenu';
 
-// cmdk and the dialog load only when search is first opened.
+// These load only when first opened.
 const SearchDialog = dynamic(() => import('./SearchDialog').then((m) => m.SearchDialog), {
   ssr: false,
 });
+
+const MobileMenu = dynamic(() => import('./MobileMenu').then((m) => m.MobileMenu), { ssr: false });
 
 /** Scroll distance (px) after which the header turns solid. */
 const SOLID_AT = 80;
@@ -36,12 +35,13 @@ const MIN_DELTA = 4;
 
 export function HeaderClient({ data }: { data: HeaderData }) {
   const { lenis, stop, start } = useLenis();
-  const reduced = useReducedMotion();
 
   const [scrolled, setScrolled] = useState(false);
   const [scrolledAway, setScrolledAway] = useState(false);
   const [menu, setMenu] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileLoaded, setMobileLoaded] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoaded, setSearchLoaded] = useState(false);
   const [keyboardInside, setKeyboardInside] = useState(false);
@@ -77,6 +77,16 @@ export function HeaderClient({ data }: { data: HeaderData }) {
     setSearchOpen(open);
   };
 
+  /* /?q=word opens the search (the address given to search engines). */
+  const [query, setQuery] = useState('');
+  usePreloaderDone(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (!q) return;
+    setQuery(q);
+    setSearchLoaded(true);
+    setSearchOpen(true);
+  });
+
   /* ⌘K / Ctrl+K. */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -107,15 +117,15 @@ export function HeaderClient({ data }: { data: HeaderData }) {
 
   return (
     <>
-      <motion.header
+      <header
         data-theme="dark"
         data-state={solid ? 'solid' : 'transparent'}
         data-hidden={hidden || undefined}
-        className="fixed inset-x-0 top-0 z-50 bg-transparent"
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 bg-transparent transition-transform duration-400 ease-out-expo motion-reduce:transition-none',
+          hidden && '-translate-y-[101%]',
+        )}
         style={{ viewTransitionName: 'site-header' }}
-        initial={false}
-        animate={{ y: hidden ? '-101%' : '0%' }}
-        transition={{ duration: reduced ? 0 : duration.base, ease: ease.easeOutExpo }}
         // Keyboard focus only: a mouse click on a link must not pin the header open.
         onFocus={(event) => setKeyboardInside(event.target.matches(':focus-visible'))}
         onBlur={(event) => {
@@ -181,13 +191,40 @@ export function HeaderClient({ data }: { data: HeaderData }) {
                 Donate
               </Link>
             </Magnetic>
-            <MobileMenu data={data} open={mobileOpen} onOpenChange={setMobileOpen} />
+            <Button
+              ref={menuButton}
+              variant="ghost"
+              size="icon"
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={mobileOpen}
+              className="rounded-pill lg:hidden"
+              onClick={() => {
+                setMobileLoaded(true);
+                setMobileOpen(true);
+              }}
+            >
+              <Icon icon={MenuIcon} size={24} />
+            </Button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
+      {mobileLoaded && (
+        <MobileMenu
+          data={data}
+          open={mobileOpen}
+          onOpenChange={setMobileOpen}
+          returnFocusTo={menuButton}
+        />
+      )}
       {searchLoaded && (
-        <SearchDialog entries={data.search} open={searchOpen} onOpenChange={toggleSearch} />
+        <SearchDialog
+          entries={data.search}
+          initialQuery={query}
+          open={searchOpen}
+          onOpenChange={toggleSearch}
+        />
       )}
     </>
   );

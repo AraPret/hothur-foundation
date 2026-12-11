@@ -107,6 +107,27 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Sections that were skipped until near the screen (cv-auto) take their real height late, and
+  // images load: re-measure when the page's height settles.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let height = document.body.offsetHeight;
+    if (typeof ResizeObserver === 'undefined') return; // jsdom
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (document.body.offsetHeight === height) return;
+        ScrollTrigger.refresh();
+        height = document.body.offsetHeight; // after the refresh: pins add to it
+      }, 200);
+    });
+    observer.observe(document.body);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
+
   // New route: the page height changed, so re-measure Lenis and every ScrollTrigger.
   useEffect(() => {
     const id = requestAnimationFrame(() => {

@@ -75,7 +75,7 @@ export async function Footer() {
     <footer
       id="site-footer"
       data-theme="dark"
-      className="relative isolate overflow-hidden bg-sunken text-fg"
+      className="relative isolate overflow-hidden bg-sunken text-fg cv-auto"
     >
       <TricolourLine />
 

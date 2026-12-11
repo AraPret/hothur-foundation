@@ -19,6 +19,11 @@ export interface SectionProps extends ComponentProps<'section'> {
   /** Wrap the children in <Container>. Default true. */
   contained?: boolean;
   containerClassName?: string;
+  /**
+   * Let the browser skip laying out and painting the section until it is near the screen. Not for
+   * sections that GSAP pins.
+   */
+  deferred?: boolean;
 }
 
 const PADDING: Record<SectionPadding, string> = {
@@ -38,6 +43,7 @@ export function Section({
   contained = true,
   className,
   containerClassName,
+  deferred = false,
   children,
   ...props
 }: SectionProps) {
@@ -45,7 +51,13 @@ export function Section({
     <section
       data-theme={theme === 'light' ? 'light' : 'dark'}
       data-section-theme={theme}
-      className={cn('relative', theme === 'sunken' && 'bg-sunken', PADDING[padding], className)}
+      className={cn(
+        'relative',
+        theme === 'sunken' && 'bg-sunken',
+        deferred && 'cv-auto',
+        PADDING[padding],
+        className,
+      )}
       {...props}
     >
       <ThemeScope theme={theme === 'light' ? 'light' : 'dark'}>

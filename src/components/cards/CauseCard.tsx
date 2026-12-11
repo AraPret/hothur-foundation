@@ -6,6 +6,7 @@ import { Counter } from '@/components/motion/Counter';
 import { ImageReveal } from '@/components/motion/ImageReveal';
 import { buttonVariants } from '@/components/ui/button-variants';
 import type { Cause, CauseAccent } from '@/content/types';
+import { blurProps } from '@/lib/image';
 import { cn } from '@/lib/utils';
 
 /** Tint colours, bottom-left → top-right. */
@@ -35,6 +36,7 @@ export function CauseCard({ cause, number }: { cause: Cause; number: number }) {
           <Image
             src={cause.image.src}
             alt={cause.image.alt}
+            {...blurProps(cause.image)}
             fill
             sizes="(min-width: 1024px) 40vw, (min-width: 640px) 60vw, 85vw"
             className="scale-[1.12] object-cover object-top transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.17] motion-reduce:transition-none"

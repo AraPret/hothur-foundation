@@ -23,12 +23,19 @@ function matchWords(_id: string, search: string, keywords: string[] = []): numbe
 
 interface SearchDialogProps {
   entries: SearchEntry[];
+  /** Text to start with. */
+  initialQuery?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 /** Site search (⌘K / Ctrl+K) over the content layer. */
-export function SearchDialog({ entries, open, onOpenChange }: SearchDialogProps) {
+export function SearchDialog({
+  entries,
+  initialQuery = '',
+  open,
+  onOpenChange,
+}: SearchDialogProps) {
   const router = useRouter();
   return (
     <CommandDialog
@@ -40,7 +47,11 @@ export function SearchDialog({ entries, open, onOpenChange }: SearchDialogProps)
       showCloseButton={false}
       className="top-[15vh] translate-y-0 sm:max-w-xl"
     >
-      <CommandInput placeholder="Search causes, programmes, awards…" aria-label="Search" />
+      <CommandInput
+        defaultQuery={initialQuery}
+        placeholder="Search causes, programmes, awards…"
+        aria-label="Search"
+      />
       <CommandList data-lenis-prevent="" className="max-h-[min(24rem,55vh)]">
         <CommandEmpty>Nothing found. Try another word.</CommandEmpty>
         {GROUPS.map((group) => (

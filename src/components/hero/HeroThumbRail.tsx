@@ -16,8 +16,7 @@ export interface HeroThumbRailProps {
 }
 
 /**
- * Thumbnails for pointer users. The chakra ring offers the same choices to keyboards and screen
- * readers, so this copy stays out of their way instead of repeating them.
+ * Slide thumbnails. One tab stop; the carousel's arrow keys move between them.
  */
 export function HeroThumbRail({ slides, index, onSelect, className }: HeroThumbRailProps) {
   const rail = useRef<HTMLDivElement>(null);
@@ -27,6 +26,8 @@ export function HeroThumbRail({ slides, index, onSelect, className }: HeroThumbR
     const el = rail.current;
     const thumb = el?.children[index] as HTMLElement | undefined;
     if (!el || !thumb) return;
+    // Arrow keys change the slide: if focus is in here, take it along.
+    if (el.contains(document.activeElement)) thumb.focus({ preventScroll: true });
     el.scrollTo({
       left: thumb.offsetLeft - (el.clientWidth - thumb.clientWidth) / 2,
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
@@ -36,7 +37,8 @@ export function HeroThumbRail({ slides, index, onSelect, className }: HeroThumbR
   return (
     <div
       ref={rail}
-      aria-hidden="true"
+      role="group"
+      aria-label="Choose a slide"
       className={cn(
         'relative flex [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain p-1 lg:gap-3',
         className,
@@ -46,7 +48,9 @@ export function HeroThumbRail({ slides, index, onSelect, className }: HeroThumbR
         <button
           key={slide.id}
           type="button"
-          tabIndex={-1}
+          aria-label={`Go to slide ${i + 1}: ${slide.headline}`}
+          aria-current={i === index ? 'true' : undefined}
+          tabIndex={i === index ? 0 : -1}
           data-cursor="View"
           onClick={() => onSelect(i)}
           className={cn(

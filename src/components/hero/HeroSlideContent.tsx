@@ -29,7 +29,7 @@ function SlideText({ slide, animate }: { slide: HeroSlide; animate: boolean }) {
       if (!animate) return;
       createResponsiveMotion(ref.current, {
         desktop: () => {
-          const split = SplitText.create('h1', {
+          const split = SplitText.create('h2', {
             type: 'lines,words,chars',
             mask: 'lines',
             autoSplit: true,
@@ -59,9 +59,9 @@ function SlideText({ slide, animate }: { slide: HeroSlide; animate: boolean }) {
       <p className="text-eyebrow" data-rise="eyebrow">
         {slide.eyebrow}
       </p>
-      <h1 className={headline}>
+      <h2 className={headline}>
         <HeadingLines text={slide.headline} highlight={slide.highlightWord} />
-      </h1>
+      </h2>
       <p
         data-rise="late"
         className="mt-4 max-w-[52ch] text-small text-fg-muted sm:text-body-l lg:mt-6"

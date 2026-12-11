@@ -10,14 +10,12 @@ import { LazyCanvas } from '@/components/three/LazyCanvas';
 import { Container } from '@/components/ui/container';
 import { Section } from '@/components/ui/section';
 import { SectionHeading } from '@/components/ui/section-heading';
-import { reachPins } from '@/content/reach';
+import type { MapPin } from '@/content/reach';
 import type { Office } from '@/content/types';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { gsap, useGSAP } from '@/lib/gsap';
-import { createResponsiveMotion } from '@/lib/motion';
+import { createLazyMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-
-import { ReachMap } from './ReachMap';
 
 // Pulls in three.js: loads with the canvas, not with the page.
 const BloomScene = dynamic(() => import('@/components/three/BloomScene'), { ssr: false });
@@ -39,6 +37,9 @@ function Step({ children }: { children: ReactNode }) {
 
 interface ReachSectionProps {
   offices: Office[];
+  pins: MapPin[];
+  /** The static <ReachMap>, rendered on the server so its outline stays out of the JavaScript. */
+  map: ReactNode;
   /** Headline figures for step 2, e.g. "730+". */
   programmes: string;
   beneficiaries: string;
@@ -53,13 +54,12 @@ interface ReachSectionProps {
  *   first two screens, then the map;
  * - the WebGL one, drawn on top once ready, driven by scroll.
  */
-export function ReachSection({ offices, programmes, beneficiaries }: ReachSectionProps) {
+export function ReachSection({ offices, pins, map, programmes, beneficiaries }: ReachSectionProps) {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<BloomFrame>({ open: 0, morph: 0, pins: 0, dolly: 0 });
   const [webgl, setWebgl] = useState(false);
   const [failed, setFailed] = useState(false);
   const small = useMediaQuery('(max-width: 1023px)');
-  const [pins] = useState(() => reachPins(offices));
 
   const onReady = useCallback(() => setWebgl(true), []);
 
@@ -67,7 +67,7 @@ export function ReachSection({ offices, programmes, beneficiaries }: ReachSectio
     () => {
       const el = root.current;
       if (!el) return;
-      createResponsiveMotion(el, {
+      const motion = createLazyMotion(el, {
         desktop: () => {
           const f = frame.current;
           gsap
@@ -115,6 +115,7 @@ export function ReachSection({ offices, programmes, beneficiaries }: ReachSectio
           };
         },
       });
+      return motion.revert;
     },
     { scope: root },
   );
@@ -127,7 +128,7 @@ export function ReachSection({ offices, programmes, beneficiaries }: ReachSectio
       padding="none"
       contained={false}
       aria-label="Our reach"
-      className="grid"
+      className="grid cv-auto [contain-intrinsic-size:auto_300svh]"
     >
       {/* Static stage */}
       <div className="col-start-1 row-start-1 flex min-w-0 flex-col">
@@ -155,8 +156,8 @@ export function ReachSection({ offices, programmes, beneficiaries }: ReachSectio
               webgl && 'opacity-0',
             )}
           >
-            <div className="reach-stage">
-              <ReachMap pins={pins} hidden={webgl} />
+            <div className="reach-stage" aria-hidden={webgl || undefined}>
+              {map}
             </div>
           </div>
         </div>

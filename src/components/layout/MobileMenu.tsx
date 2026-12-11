@@ -1,9 +1,9 @@
 'use client';
 
-import { MailIcon, MenuIcon, PhoneIcon, XIcon } from 'lucide-react';
-import { motion } from 'motion/react';
+import { MailIcon, PhoneIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { RefObject } from 'react';
 
 import { Logo } from '@/components/brand/Logo';
 import {
@@ -21,23 +21,14 @@ import {
   SheetContent,
   SheetDescription,
   SheetTitle,
-  SheetTrigger,
 } from '@/components/ui/sheet';
 import { ThemeScope } from '@/components/ui/theme-scope';
 import { HEADER_NAV, isActive, ROUTES, type NavLink } from '@/content/navigation';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { duration, ease } from '@/lib/motion-tokens';
 import type { HeaderData } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
 import { SocialLinks } from './SocialLinks';
-
-const LIST = { show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } };
-const ITEM = {
-  hide: { opacity: 0, x: 24 },
-  show: { opacity: 1, x: 0, transition: { duration: duration.base, ease: ease.easeOutExpo } },
-};
 
 const LINK =
   'block rounded-md py-4 font-display text-2xl font-semibold text-fg hover:text-saffron focus-visible:outline-2 focus-visible:outline-chakra aria-[current=page]:text-saffron';
@@ -46,12 +37,13 @@ interface MobileMenuProps {
   data: HeaderData;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The button that opens the menu: it gets the focus back on close. */
+  returnFocusTo: RefObject<HTMLButtonElement | null>;
 }
 
 /** Full-screen menu below lg. Radix traps focus, closes on Esc and restores focus. */
-export function MobileMenu({ data, open, onOpenChange }: MobileMenuProps) {
+export function MobileMenu({ data, open, onOpenChange, returnFocusTo }: MobileMenuProps) {
   const pathname = usePathname();
-  const reduced = useReducedMotion();
   // Rotating a tablet to desktop width must not leave the menu open with its button gone.
   const desktop = useMediaQuery('(min-width: 1024px)');
   const close = () => onOpenChange(false);
@@ -67,19 +59,13 @@ export function MobileMenu({ data, open, onOpenChange }: MobileMenuProps) {
 
   return (
     <Sheet open={open && !desktop} onOpenChange={onOpenChange}>
-      <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Open menu"
-          className="rounded-pill lg:hidden"
-        >
-          <Icon icon={MenuIcon} size={24} />
-        </Button>
-      </SheetTrigger>
       <ThemeScope theme="dark">
         <SheetContent
           side="right"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            returnFocusTo.current?.focus();
+          }}
           showCloseButton={false}
           className="inset-0 h-dvh w-full gap-0 border-0 bg-brand-navy sm:max-w-none"
         >
@@ -103,14 +89,13 @@ export function MobileMenu({ data, open, onOpenChange }: MobileMenuProps) {
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 md:px-8"
           >
             <Accordion type="single" collapsible>
-              <motion.ul
-                variants={LIST}
-                initial={reduced ? false : 'hide'}
-                animate="show"
-                className="divide-y divide-border"
-              >
-                {HEADER_NAV.map((item) => (
-                  <motion.li key={item.label} variants={ITEM}>
+              <ul className="divide-y divide-border">
+                {HEADER_NAV.map((item, i) => (
+                  <li
+                    key={item.label}
+                    className="animate-in duration-400 fade-in-0 fill-mode-backwards slide-in-from-right-6 motion-reduce:animate-none"
+                    style={{ animationDelay: `${100 + i * 60}ms` }}
+                  >
                     {item.type === 'link' ? (
                       <Link
                         href={item.href}
@@ -145,9 +130,9 @@ export function MobileMenu({ data, open, onOpenChange }: MobileMenuProps) {
                         </AccordionContent>
                       </AccordionItem>
                     )}
-                  </motion.li>
+                  </li>
                 ))}
-              </motion.ul>
+              </ul>
             </Accordion>
           </nav>
 

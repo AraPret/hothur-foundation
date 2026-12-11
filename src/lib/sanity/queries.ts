@@ -53,7 +53,7 @@ export const initiativesQuery = defineQuery(`*[_type == "initiative"] | order(or
 
 export const latestProgrammesQuery =
   defineQuery(`*[_type == "programme"] | order(number desc)[0...$limit]{
-  number, "slug": slug.current, title, date, dateLabel, images[]${IMAGE}, legacyPath, ${FLAGS}
+  number, "slug": slug.current, title, category, date, dateLabel, images[]${IMAGE}, legacyPath, ${FLAGS}
 }`);
 
 export const leadersQuery = defineQuery(`*[_type == "leader"] | order(order asc){

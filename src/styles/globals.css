@@ -581,3 +581,75 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
     top: 50%;
   }
 }
+
+/* Tricolour Wipe: ±100% of the 160%-wide band parks it just off screen, skew included. */
+.wipe-band {
+  transform: translateX(-100%) skewX(-12deg);
+  animation: wipe-band cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes wipe-band {
+  to {
+    transform: translateX(100%) skewX(-12deg);
+  }
+}
+.wipe-flower {
+  animation: wipe-flower linear both;
+}
+@keyframes wipe-flower {
+  0%,
+  30%,
+  75%,
+  100% {
+    transform: scale(0);
+  }
+  45%,
+  60% {
+    transform: rotate(120deg) scale(1);
+  }
+}
+
+/* Mega menu panel: unrolls downwards. */
+.mega-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: mega-panel 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes mega-panel {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    grid-template-rows: 0fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mega-panel {
+    animation: none;
+  }
+}
+
+/* Skip layout and paint until near the screen; remembers the real size once seen. */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Light sweep (Ara Lumière): one pass of saffron gold across ivory letters. */
+.light-sweep[data-swept] {
+  background: linear-gradient(100deg, var(--fg) 42%, #ffc46b 50%, var(--fg) 58%) 100% 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: light-sweep 2s 0.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes light-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light-sweep[data-swept] {
+    animation: none;
+  }
+}

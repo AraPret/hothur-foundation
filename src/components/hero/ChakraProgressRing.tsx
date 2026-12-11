@@ -32,8 +32,8 @@ export interface ChakraProgressRingProps {
 
 /**
  * Slide picker, replacing dots: 24 petals in a ring, the slides spread evenly over them. The outer
- * arc fills with the autoplay timer and freezes while it is paused. The petals are one tab stop;
- * the carousel's arrow keys move between them.
+ * arc fills with the autoplay timer and freezes while it is paused. The thumbnails offer the same
+ * choice at a size that keyboards, screen readers and fingers can use.
  */
 export function ChakraProgressRing({
   headlines,
@@ -46,7 +46,6 @@ export function ChakraProgressRing({
   className,
 }: ChakraProgressRingProps) {
   const arc = useRef<SVGCircleElement>(null);
-  const petals = useRef<HTMLDivElement>(null);
   const count = headlines.length;
   const petalFor = (i: number) => Math.round((i * PETAL_COUNT) / count) % PETAL_COUNT;
   const mapped = new Set(headlines.map((_, i) => petalFor(i)));
@@ -62,12 +61,6 @@ export function ChakraProgressRing({
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
   }, [playing, getProgress]);
-
-  // Arrow keys change the slide: if focus is on a petal, take it along.
-  useEffect(() => {
-    if (!petals.current?.contains(document.activeElement)) return;
-    petals.current.querySelectorAll<HTMLButtonElement>('button')[index]?.focus();
-  }, [index]);
 
   return (
     <div
@@ -124,16 +117,16 @@ export function ChakraProgressRing({
         {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
       </span>
 
-      <div ref={petals} role="group" aria-label="Choose a slide">
+      {/* Too small to be anyone's only way to pick a slide: a shortcut for the mouse. */}
+      <div aria-hidden="true">
         {headlines.map((headline, i) => {
           const angle = (petalFor(i) * PETAL_STEP_DEG * Math.PI) / 180;
           return (
             <button
               key={i}
               type="button"
-              aria-label={`Go to slide ${i + 1}: ${headline}`}
-              aria-current={i === index ? 'true' : undefined}
-              tabIndex={i === index ? 0 : -1}
+              tabIndex={-1}
+              title={headline}
               onClick={() => onSelect(i)}
               style={{
                 left: `${(50 + PETAL_R * Math.sin(angle)).toFixed(2)}%`,

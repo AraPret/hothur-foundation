@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const hero = (page: Page) => page.locator('#hero');
-const headline = (page: Page) => hero(page).getByRole('heading', { level: 1 });
+const headline = (page: Page) => hero(page).getByRole('heading', { level: 2 });
 const pause = (page: Page) => hero(page).getByRole('button', { name: 'Pause slideshow' });
 const next = (page: Page) => hero(page).getByRole('button', { name: 'Next slide' });
 const isPlaying = (page: Page) =>
@@ -29,7 +29,7 @@ test.describe('hero slider', () => {
     await expect(headline(page)).toHaveAccessibleName('A Tradition of Giving');
     await expect(hero(page).getByRole('group', { name: '2 of 13' })).toBeVisible();
     // Only the active slide's text exists.
-    await expect(hero(page).locator('h1')).toHaveCount(1);
+    await expect(hero(page).locator('h2')).toHaveCount(1);
 
     await hero(page).getByRole('button', { name: 'Previous slide' }).click();
     await hero(page).getByRole('button', { name: 'Previous slide' }).click();

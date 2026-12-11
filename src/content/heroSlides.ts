@@ -45,7 +45,7 @@ export const heroSlides: HeroSlide[] = [
     highlightWord: 'Lifts',
     subline:
       'Uplifting the economically backward and providing the challenged with educational, medical, maternity, psychological and matrimonial guidance and counselling.',
-    cta: { label: 'Donate', href: '/donate' },
+    cta: { label: 'Donate', href: '/get-involved/donate' },
     image: wix(
       '1605db_9821f368f4ab443bbf20ae9019f0fb25~mv2.jpg',
       'Schoolgirls in uniform receiving gifts from Hothur Foundation volunteers outside their school',
