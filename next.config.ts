@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // 90 is used by the full-screen hero photos (see HERO_QUALITY).
+    qualities: [75, 90],
     remotePatterns: [
       { protocol: 'https', hostname: 'static.wixstatic.com' },
       { protocol: 'https', hostname: 'cdn.sanity.io' },

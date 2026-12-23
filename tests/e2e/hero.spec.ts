@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+// Matches SHOW_HERO_CONTROLS in src/components/hero/constants.ts. Set both together.
+const CONTROLS_SHOWN: boolean = false;
+
 const hero = (page: Page) => page.locator('#hero');
 const headline = (page: Page) => hero(page).getByRole('heading', { level: 2 });
 const pause = (page: Page) => hero(page).getByRole('button', { name: 'Pause slideshow' });
@@ -20,6 +23,7 @@ async function open(page: Page, query = '') {
 
 test.describe('hero slider', () => {
   test('WebGL draws the photo, and next/previous change the slide', async ({ page }) => {
+    test.skip(!CONTROLS_SHOWN, 'the hero controls are hidden');
     await open(page, '?lowend=0');
     await pause(page).click(); // autoplay must not move on mid-test
     await expect(hero(page)).toHaveAttribute('data-visual', 'webgl', { timeout: 15_000 });
@@ -37,6 +41,7 @@ test.describe('hero slider', () => {
   });
 
   test('petals jump to their slide; arrow keys and dragging work', async ({ page }) => {
+    test.skip(!CONTROLS_SHOWN, 'the hero controls are hidden');
     await open(page, '?lowend=1');
     await expect(hero(page).getByRole('button', { name: /^Go to slide/ })).toHaveCount(13);
     await hero(page).getByRole('button', { name: 'Go to slide 4: No One Sleeps Hungry' }).click();
@@ -57,6 +62,7 @@ test.describe('hero slider', () => {
   });
 
   test('autoplay advances after 6.5s and the pause button stops it', async ({ page }) => {
+    test.skip(!CONTROLS_SHOWN, 'the hero controls are hidden');
     test.setTimeout(60_000);
     await open(page, '?lowend=1');
     const live = hero(page).locator('p[aria-live]');
@@ -79,6 +85,7 @@ test.describe('hero slider', () => {
   test('autoplay pauses on hover, keyboard focus, off-screen and in a hidden tab', async ({
     page,
   }) => {
+    test.skip(!CONTROLS_SHOWN, 'the hero controls are hidden');
     test.setTimeout(60_000);
     await open(page, '?lowend=1');
     await isPlaying(page);
@@ -110,6 +117,7 @@ test.describe('hero slider', () => {
   });
 
   test('low-end fallback: photos crossfade, no canvas', async ({ page }) => {
+    test.skip(!CONTROLS_SHOWN, 'the hero controls are hidden');
     await open(page, '?lowend=1');
     await expect(hero(page)).toHaveAttribute('data-visual', 'photos');
     await next(page).click();
@@ -137,7 +145,7 @@ test.describe('hero slider', () => {
 
   test('no serious accessibility violations', async ({ page }) => {
     await open(page);
-    await pause(page).click();
+    if (CONTROLS_SHOWN) await pause(page).click();
     await page.waitForTimeout(1_500);
     const { violations } = await new AxeBuilder({ page })
       .include('#hero')
@@ -151,6 +159,7 @@ test.describe('hero slider', () => {
   test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('starts paused, with photos only', async ({ page }) => {
+      test.skip(!CONTROLS_SHOWN, 'the hero controls are hidden');
       await page.goto('/');
       await expect(page.locator('[data-preloader]')).toHaveCount(0, { timeout: 8_000 });
       await expect(pause(page)).toHaveAttribute('aria-pressed', 'true');

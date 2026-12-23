@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -223,14 +226,19 @@ describe('collections', () => {
     for (const p of programmes) expect(p.images.length).toBeGreaterThan(0);
   });
 
-  it('gives every image alt text and a Wix CDN URL', () => {
+  it('gives every image alt text and a Wix CDN URL or a file in public/images', () => {
     const images = collectImages(all);
     expect(images.length).toBeGreaterThan(50);
     for (const img of images) {
       expect(img.alt.trim().length, img.src).toBeGreaterThan(4);
-      expect(img.src).toMatch(
-        /^https:\/\/static\.wixstatic\.com\/media\/[0-9a-f]{6}_[0-9a-f]{32}~mv2\.(jpe?g|png)$/,
-      );
+      if (img.src.startsWith('/')) {
+        expect(img.src).toMatch(/^\/images\/[a-z0-9/-]+\.(webp|jpe?g|png)$/);
+        expect(existsSync(join(process.cwd(), 'public', img.src)), img.src).toBe(true);
+      } else {
+        expect(img.src).toMatch(
+          /^https:\/\/static\.wixstatic\.com\/media\/[0-9a-f]{6}_[0-9a-f]{32}~mv2\.(jpe?g|png)$/,
+        );
+      }
     }
   });
 });

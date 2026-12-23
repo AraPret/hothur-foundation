@@ -3,8 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 
-import { ChakraFlower } from '@/components/brand/ChakraFlower';
-import { CuppedHands } from '@/components/brand/CuppedHands';
+import { LOGO_ASPECT, LOGO_LAYERS, REACH_ART } from '@/components/brand/logo-art';
 import type { BloomFrame } from '@/components/three/BloomScene';
 import { LazyCanvas } from '@/components/three/LazyCanvas';
 import { Container } from '@/components/ui/container';
@@ -22,6 +21,26 @@ const BloomScene = dynamic(() => import('@/components/three/BloomScene'), { ssr:
 
 /* Same values as BLOOM_CAMERA in BloomScene, which must not be imported here (three.js). */
 const CAMERA = { position: [0, 0, 5] as [number, number, number], fov: 40 };
+
+/** One logo layer, placed in the stage where bloom-data puts the particles (REACH_ART). */
+function LogoLayer({ src, className }: { src: string; className?: string }) {
+  return (
+    // Plain <img>: small, pre-sized WebP layers that must line up to the pixel with the canvas.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className={cn('absolute left-1/2 max-w-none -translate-x-1/2 select-none', className)}
+      style={{
+        top: `${REACH_ART.top * 100}%`,
+        height: `${REACH_ART.height * 100}%`,
+        width: `${REACH_ART.height * LOGO_ASPECT * 100}%`,
+      }}
+    />
+  );
+}
 
 function Step({ children }: { children: ReactNode }) {
   return (
@@ -47,7 +66,7 @@ interface ReachSectionProps {
 
 /**
  * The Bloom and our reach (master plan §6.1 item 7, §8): three screens of copy scroll over a
- * sticky stage where the chakra flower opens and becomes a map of India.
+ * sticky stage where the logo's flower opens and becomes a map of India.
  *
  * Two versions share the same layout and height, so switching between them moves nothing:
  * - the static one (server HTML, low-end devices, reduced motion): a flower that stays for the
@@ -134,17 +153,21 @@ export function ReachSection({ offices, pins, map, programmes, beneficiaries }: 
       <div className="col-start-1 row-start-1 flex min-w-0 flex-col">
         <div className="h-[200svh]">
           <div className="sticky top-0 h-svh overflow-hidden">
-            <div className="reach-stage">
-              <div data-hands="" className="absolute inset-x-0 bottom-0 flex justify-center">
-                <CuppedHands width="62%" decorative />
+            {/* The logo: hands (they lower away on scroll) and the flower. The particles take
+                over from both once they are drawn. */}
+            <div className="reach-stage" aria-hidden="true">
+              <div data-hands="" className="absolute inset-0">
+                {[LOGO_LAYERS.handLeft, LOGO_LAYERS.handRight].map((src) => (
+                  <LogoLayer
+                    key={src}
+                    src={src}
+                    className={cn('transition-opacity duration-500', webgl && 'opacity-0')}
+                  />
+                ))}
               </div>
-              <ChakraFlower
-                size="78%"
-                decorative
-                className={cn(
-                  'absolute top-[3%] left-1/2 -translate-x-1/2 transition-opacity duration-500',
-                  webgl && 'opacity-0',
-                )}
+              <LogoLayer
+                src={LOGO_LAYERS.flower}
+                className={cn('transition-opacity duration-500', webgl && 'opacity-0')}
               />
             </div>
           </div>

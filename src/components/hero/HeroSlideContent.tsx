@@ -50,7 +50,7 @@ function SlideText({ slide, animate }: { slide: HeroSlide; animate: boolean }) {
   // A hashtag is one word: keep it on one line (the saffron span would let it break).
   const headline = cn(
     HEADLINE,
-    slide.headline.includes(' ') ? 'max-w-[14ch]' : 'whitespace-nowrap',
+    slide.headline.includes(' ') ? 'max-w-[16ch]' : 'whitespace-nowrap',
   );
   const longest = Math.max(...slide.headline.split(/\s+/).map((word) => word.length));
 
@@ -64,11 +64,11 @@ function SlideText({ slide, animate }: { slide: HeroSlide; animate: boolean }) {
       </h2>
       <p
         data-rise="late"
-        className="mt-4 max-w-[52ch] text-small text-fg-muted sm:text-body-l lg:mt-6"
+        className="mt-3 max-w-[46ch] text-small text-brand-ivory/90 [text-shadow:0_1px_12px_rgb(7_11_31/0.6)] sm:text-body-l lg:mt-5"
       >
         {slide.subline}
       </p>
-      <div data-rise="late" className="mt-5 lg:mt-8">
+      <div data-rise="late" className="mt-5 lg:mt-7">
         <Magnetic>
           <Link
             href={slide.cta.href}

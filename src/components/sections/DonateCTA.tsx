@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
-import { ChakraFlower } from '@/components/brand/ChakraFlower';
-import { CuppedHands } from '@/components/brand/CuppedHands';
+import { LogoArt } from '@/components/brand/LogoArt';
 import { SplitHeading } from '@/components/motion/SplitHeading';
 import { Section } from '@/components/ui/section';
 import { ROUTES } from '@/content/navigation';
@@ -22,20 +21,7 @@ export function DonateCTA({ registrations }: { registrations: Registration[] }) 
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grad-dawn" />
       <div className="relative flex flex-col items-center gap-8 text-center">
-        <div aria-hidden="true" className="relative h-[200px] w-[220px]">
-          <ChakraFlower
-            size={130}
-            decorative
-            spin
-            className="absolute top-0 left-1/2 -translate-x-1/2"
-          />
-          <CuppedHands
-            variant="filled"
-            width={200}
-            decorative
-            className="absolute bottom-0 left-1/2 -translate-x-1/2"
-          />
-        </div>
+        <LogoArt className="h-[200px]" sizes="200px" />
         <SplitHeading
           id="donate-heading"
           text={['EVERY HAND', 'LIFTS A LIFE']}

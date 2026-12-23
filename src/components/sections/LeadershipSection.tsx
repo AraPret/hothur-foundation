@@ -9,7 +9,7 @@ import { ROUTES } from '@/content/navigation';
 import { isTodo, type Leader } from '@/content/types';
 import { blurProps } from '@/lib/image';
 
-function LeaderProfile({ leader }: { leader: Leader }) {
+function LeaderProfile({ leader, full }: { leader: Leader; full: boolean }) {
   return (
     <article
       aria-labelledby={`leader-${leader.id}`}
@@ -22,7 +22,9 @@ function LeaderProfile({ leader }: { leader: Leader }) {
           width={leader.photo.width}
           height={leader.photo.height}
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 92vw"
-          className="object-top grayscale transition-[filter] duration-700 group-hover/leader:grayscale-0"
+          quality={90}
+          className="transition-transform duration-700 ease-out group-hover/leader:scale-[1.03]"
+          style={{ objectPosition: leader.photo.focus ?? '50% 20%' }}
           {...blurProps(leader.photo)}
         />
       </ImageReveal>
@@ -32,12 +34,22 @@ function LeaderProfile({ leader }: { leader: Leader }) {
         </h3>
         <p className="mt-1 text-small text-saffron">{leader.title}</p>
         <p className="mt-3 font-semibold">{leader.subhead}</p>
-        <p className="mt-1 line-clamp-2 text-small text-fg-muted">{leader.bio[0]}</p>
-        <ArrowLink href={`${ROUTES.about}#leadership`} className="mt-2">
-          <span>
-            Read more<span className="sr-only"> about {leader.name}</span>
-          </span>
-        </ArrowLink>
+        {full ? (
+          leader.bio.map((paragraph) => (
+            <p key={paragraph} className="mt-2 text-small text-fg-muted">
+              {paragraph}
+            </p>
+          ))
+        ) : (
+          <>
+            <p className="mt-1 line-clamp-2 text-small text-fg-muted">{leader.bio[0]}</p>
+            <ArrowLink href={`${ROUTES.about}#leadership`} className="mt-2">
+              <span>
+                Read more<span className="sr-only"> about {leader.name}</span>
+              </span>
+            </ArrowLink>
+          </>
+        )}
       </div>
     </article>
   );
@@ -63,8 +75,17 @@ function QuoteBlock({ leader }: { leader: Leader | undefined }) {
   );
 }
 
-/** Leadership (master plan §6.1, item 9). */
-export function LeadershipSection({ leaders }: { leaders: Leader[] }) {
+/**
+ * Leadership (master plan §6.1, item 9). `full` (the About page) shows each whole bio instead of
+ * a two-line teaser with a "Read more" link to it.
+ */
+export function LeadershipSection({
+  leaders,
+  full = false,
+}: {
+  leaders: Leader[];
+  full?: boolean;
+}) {
   return (
     <Section deferred id="leadership" theme="dark" aria-labelledby="leadership-heading">
       <SectionHeading
@@ -76,7 +97,7 @@ export function LeadershipSection({ leaders }: { leaders: Leader[] }) {
       />
       <div className="mt-12 grid gap-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
         {leaders.map((leader) => (
-          <LeaderProfile key={leader.id} leader={leader} />
+          <LeaderProfile key={leader.id} leader={leader} full={full} />
         ))}
       </div>
       <QuoteBlock leader={leaders.find((leader) => leader.quote)} />

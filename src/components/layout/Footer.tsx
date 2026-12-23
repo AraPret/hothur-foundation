@@ -2,8 +2,8 @@ import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { ChakraFlower } from '@/components/brand/ChakraFlower';
 import { Logo } from '@/components/brand/Logo';
+import { LogoArt } from '@/components/brand/LogoArt';
 import { TricolourLine } from '@/components/brand/TricolourLine';
 import { SplitHeading } from '@/components/motion/SplitHeading';
 import { CTATriad } from '@/components/sections/CTATriad';
@@ -84,12 +84,7 @@ export async function Footer() {
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 -right-[20%] -z-10 aspect-square w-[min(110vw,1100px)] -translate-y-1/2 opacity-[0.06] lg:-right-[10%]"
       >
-        <ChakraFlower
-          variant="outline"
-          size="100%"
-          decorative
-          className="animate-[spin_60s_linear_infinite] motion-reduce:animate-none"
-        />
+        <LogoArt className="mx-auto h-full" sizes="(min-width: 1024px) 1100px, 110vw" />
       </div>
 
       <section aria-labelledby="footer-cta" className="border-b">

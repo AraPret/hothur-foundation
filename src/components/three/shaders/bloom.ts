@@ -3,19 +3,23 @@ import { Vector2 } from 'three';
 import { glsl } from './glsl';
 
 /**
- * The Bloom (master plan §8): particles that form the chakra flower, drift open, then settle into
- * the map of India. `position` holds the flower, `aMap` the map; `aRand` is four randoms per point.
+ * The Bloom (master plan §8): particles that form the logo, cupped hands holding the flower. The
+ * flower drifts open, then settles into the map of India while the hands scatter and fade away.
+ * `position` is where a particle rests (flower: relative to its core; hands: in stage units),
+ * `aMap` the map; `aRand` is four randoms per point; `aKind` is 0 for the flower, 1 for the hands.
  */
 export const vertex = glsl`
   attribute vec3 aMap;
   attribute vec3 aColorA; // flower
   attribute vec3 aColorB; // map
   attribute vec4 aRand;
+  attribute float aKind;
 
   uniform float uTime;
   uniform float uOpen;   // 0 = closed flower, 1 = drifted apart
   uniform float uMorph;  // 0 = flower, 1 = map
   uniform vec2 uMouse;   // local units
+  uniform vec2 uCentre;  // where the closed flower sits, in the logo's hands
   uniform float uSize;   // device px
 
   varying vec3 vColor;
@@ -43,15 +47,25 @@ export const vertex = glsl`
 
     // Flower: opens outwards and drifts.
     vec3 flower = position;
-    flower.xy = turn(uTime * 0.04) * flower.xy;
+    // Upright while closed (the logo's saffron stays on top); it twists as it opens.
+    flower.xy = turn(uOpen * 0.6) * flower.xy;
     flower.xy *= 1.0 + uOpen * (0.15 + 0.55 * aRand.y);
     flower.z += uOpen * (aRand.z - 0.5) * 1.2;
     vec3 swirl = curl(flower * 4.0 + vec3(uTime * 0.25) + aRand.w * 6.0);
     flower += swirl * (0.008 + uOpen * 0.09);
-    flower.y += 0.16 * (1.0 - uOpen); // sits in the hands until it opens
+    flower.xy += uCentre * (1.0 - uOpen); // sits in the hands until it opens
 
     vec3 p = mix(flower, aMap, m);
     p += curl(p * 3.0 + uTime * 0.2 + aRand.w * 4.0) * sin(m * 3.14159) * 0.22;
+
+    // Hands: hold still while the flower opens, then go the moment the flower sets off for the map:
+    // they sink, scatter and fade over the first few percent of the morph.
+    float hand = step(0.5, aKind);
+    float leave = smoothstep(0.0, 0.08, uMorph - aRand.x * 0.02);
+    vec3 held = position + curl(position * 4.0 + vec3(uTime * 0.25) + aRand.w * 6.0) * 0.008;
+    held.y -= leave * (0.15 + 0.2 * aRand.y);
+    held += curl(held * 3.0 + uTime * 0.2 + aRand.w * 4.0) * leave * 0.2;
+    p = mix(p, held, hand);
 
     // The pointer pushes particles aside.
     vec2 away = p.xy - uMouse;
@@ -60,11 +74,12 @@ export const vertex = glsl`
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * (0.6 + aRand.w * 0.9) * (5.0 / -mv.z);
+    float gone = hand * leave; // 1 once a hand particle has faded out
+    gl_PointSize = uSize * (0.6 + aRand.w * 0.9) * (5.0 / -mv.z) * step(gone, 0.999);
 
-    vColor = mix(aColorA, aColorB, m);
+    vColor = mix(aColorA, aColorB, m * (1.0 - hand));
     float twinkle = 0.85 + 0.15 * sin(uTime * 1.5 + aRand.x * 40.0);
-    vAlpha = twinkle * mix(1.0, 0.75, uOpen * (1.0 - m));
+    vAlpha = twinkle * mix(mix(1.0, 0.75, uOpen * (1.0 - m)), 1.0 - leave, hand);
   }
 `;
 
@@ -86,6 +101,7 @@ export function createUniforms() {
     uOpen: { value: 0 },
     uMorph: { value: 0 },
     uMouse: { value: new Vector2(99, 99) },
+    uCentre: { value: new Vector2(0, 0) },
     uSize: { value: 3 },
   };
 }

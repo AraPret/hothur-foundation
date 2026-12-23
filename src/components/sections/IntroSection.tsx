@@ -1,4 +1,4 @@
-import { ChakraFlower } from '@/components/brand/ChakraFlower';
+import { LogoArt } from '@/components/brand/LogoArt';
 import { Parallax } from '@/components/motion/Parallax';
 import { Reveal } from '@/components/motion/Reveal';
 import { Section } from '@/components/ui/section';
@@ -19,12 +19,7 @@ export function IntroSection() {
         className="pointer-events-none absolute -bottom-[10%] -left-[12%] w-[min(90vw,720px)] opacity-[0.08]"
       >
         <Parallax speed={12}>
-          <ChakraFlower
-            variant="outline"
-            size="100%"
-            decorative
-            className="animate-[spin_60s_linear_infinite] motion-reduce:animate-none"
-          />
+          <LogoArt className="w-full" sizes="(min-width: 800px) 720px, 90vw" />
         </Parallax>
       </div>
 

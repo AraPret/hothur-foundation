@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
 
 import { HeroSlider } from '@/components/hero/HeroSlider';
-import { AraLumiereFeature } from '@/components/sections/AraLumiereFeature';
 import { AssociatesSection } from '@/components/sections/AssociatesSection';
 import { CausesScroller } from '@/components/sections/CausesScroller';
 import { DonateCTA } from '@/components/sections/DonateCTA';
 import { ImpactStats } from '@/components/sections/ImpactStats';
 import { InitiativesSection } from '@/components/sections/InitiativesSection';
-import { IntroSection } from '@/components/sections/IntroSection';
 import { LatestProgrammes } from '@/components/sections/LatestProgrammes';
-import { LeadershipSection } from '@/components/sections/LeadershipSection';
 import { ReachMap } from '@/components/sections/ReachMap';
 import { ReachSection } from '@/components/sections/ReachSection';
 import { RecognitionSection } from '@/components/sections/RecognitionSection';
@@ -18,7 +15,6 @@ import { VoicesSection } from '@/components/sections/VoicesSection';
 import { reachPins } from '@/content/reach';
 import { withBlur } from '@/lib/blur';
 import {
-  getAraLumiere,
   getAwards,
   getCauses,
   getHeroSlides,
@@ -54,31 +50,19 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function HomePage() {
-  const [
-    slides,
-    site,
-    causes,
-    initiatives,
-    programmes,
-    leaders,
-    ara,
-    awards,
-    press,
-    voices,
-    partners,
-  ] = await Promise.all([
-    getHeroSlides(),
-    getSiteSettings(),
-    getCauses(),
-    getInitiatives(),
-    getLatestProgrammes(8),
-    getLeaders(),
-    getAraLumiere(),
-    getAwards(),
-    getPress(),
-    getTestimonials(),
-    getPartners(),
-  ]);
+  const [slides, site, causes, initiatives, programmes, leaders, awards, press, voices, partners] =
+    await Promise.all([
+      getHeroSlides(),
+      getSiteSettings(),
+      getCauses(),
+      getInitiatives(),
+      getLatestProgrammes(8),
+      getLeaders(),
+      getAwards(),
+      getPress(),
+      getTestimonials(),
+      getPartners(),
+    ]);
   const figure = (label: string) => site.stats.find((s) => s.label === label)?.display ?? '';
   const pins = reachPins(site.offices);
 
@@ -97,9 +81,7 @@ export default async function HomePage() {
       </h1>
       <HeroSlider slides={slides} />
       <ImpactStats stats={site.stats} />
-      <Seam from="elevated" to="light" />
-      <IntroSection />
-      <Seam from="light" to="dark" />
+      <Seam from="elevated" to="dark" />
       <CausesScroller causes={withBlur(causes)} />
       <InitiativesSection initiatives={withBlur(initiatives)} />
       <ReachSection
@@ -111,9 +93,7 @@ export default async function HomePage() {
       />
       <Seam from="dark" to="light" />
       <LatestProgrammes programmes={withBlur(programmes)} founded={site.founded} />
-      <Seam from="light" to="dark" />
-      <LeadershipSection leaders={withBlur(leaders)} />
-      <AraLumiereFeature araLumiere={withBlur(ara)} />
+      <Seam from="light" to="sunken" />
       <RecognitionSection awards={awards} press={press} />
       <Seam from="sunken" to="light" />
       <VoicesSection testimonials={voices} />

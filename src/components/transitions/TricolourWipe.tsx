@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-import { ChakraFlower } from '@/components/brand/ChakraFlower';
+import { LogoFlower } from '@/components/brand/LogoArt';
 import { CHAKRA_COLORS } from '@/components/brand/chakra-geometry';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -53,7 +53,7 @@ export function TricolourWipe() {
       ))}
       <div className="absolute inset-0 grid place-items-center">
         <div className="wipe-flower" style={{ animationDuration: `${WIPE.total}s` }}>
-          <ChakraFlower size={72} decorative />
+          <LogoFlower size={72} />
         </div>
       </div>
     </div>
