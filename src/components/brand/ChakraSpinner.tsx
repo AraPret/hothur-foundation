@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-import { ChakraFlower } from './ChakraFlower';
+import { LogoFlower } from './LogoArt';
 
 export interface ChakraSpinnerProps {
   size?: 16 | 24 | 40;
@@ -22,9 +22,8 @@ export function ChakraSpinner({
   decorative = false,
 }: ChakraSpinnerProps) {
   const flower = (
-    <ChakraFlower
+    <LogoFlower
       size={size}
-      decorative
       className={cn(
         'animate-[spin_1.6s_linear_infinite] motion-reduce:animate-pulse',
         !decorative && className,

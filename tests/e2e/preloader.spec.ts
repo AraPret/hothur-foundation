@@ -68,7 +68,7 @@ test.describe('preloader', () => {
           (event) => {
             if (!isFade(event)) return;
             w.__fadeStart = performance.now();
-            const petal = document.querySelector('[data-preloader] [data-petal="0"]');
+            const petal = document.querySelector('[data-preloader] [data-flower]');
             if (petal) w.__petal = getComputedStyle(petal).opacity;
           },
           true,

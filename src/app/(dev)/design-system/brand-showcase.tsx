@@ -196,10 +196,6 @@ export function BrandShowcase() {
             <Logo size={48} />
           </div>
         </div>
-        <p className="text-small text-saffron">
-          Placeholder: generated from the chakra flower until brand/hothur-logo-source.png is added
-          (run <code>pnpm logo</code>).
-        </p>
       </Block>
 
       <Block title="ChakraSpinner">

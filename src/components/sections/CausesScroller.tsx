@@ -95,9 +95,9 @@ export function CausesScroller({ causes }: { causes: Cause[] }) {
           for (const media of gsap.utils.toArray<HTMLElement>('[data-card-media]', row)) {
             gsap.fromTo(
               media,
-              { xPercent: -4 },
+              { xPercent: -3 },
               {
-                xPercent: 4,
+                xPercent: 3,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: media.closest('article'),

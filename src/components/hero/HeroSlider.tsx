@@ -5,7 +5,6 @@ import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { Grain } from '@/components/brand/Grain';
 import { TricolourLine } from '@/components/brand/TricolourLine';
 import { useLenis } from '@/components/motion/SmoothScrollProvider';
 import { usePreloader } from '@/components/preloader/PreloaderContext';
@@ -25,7 +24,7 @@ import { createIdleMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { ChakraProgressRing } from './ChakraProgressRing';
-import { heroSrc, SLIDE_MS, type HeroFrame } from './constants';
+import { HERO_QUALITY, heroSrc, SHOW_HERO_CONTROLS, SLIDE_MS, type HeroFrame } from './constants';
 import { HeroSlideContent } from './HeroSlideContent';
 import { HeroThumbRail } from './HeroThumbRail';
 import { SlideTransitionCanvas } from './SlideTransitionCanvas';
@@ -242,9 +241,10 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                   alt={active ? slide.image.alt : ''}
                   fill
                   sizes="100vw"
+                  quality={HERO_QUALITY}
                   className={cn(
                     'object-cover',
-                    webgl ? 'scale-[1.06]' : (active || i === previous) && 'hero-kenburns',
+                    webgl ? 'scale-[1.03]' : (active || i === previous) && 'hero-kenburns',
                   )}
                   {...(i === 0
                     ? { preload: true, fetchPriority: 'high' as const, 'data-hero-first': '' }
@@ -263,12 +263,12 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           />
         </div>
 
-        {/* Legibility: navy from the bottom and behind the text, plus grain. */}
+        {/* Legibility: a light scrim only where the text sits (bottom left); the rest of the
+            photo stays untouched. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#070B1F_0%,rgb(7_11_31/0.75)_30%,rgb(7_11_31/0.5)_55%,rgb(7_11_31/0.15)_100%),linear-gradient(to_right,rgb(7_11_31/0.65)_0%,transparent_65%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(7_11_31/0.85)_0%,rgb(7_11_31/0.45)_25%,transparent_55%),linear-gradient(to_right,rgb(7_11_31/0.4)_0%,transparent_50%)]"
         />
-        <Grain className="-z-10" />
 
         {/* Embla's drag layer: one empty full-width slide per photo. */}
         <div
@@ -291,51 +291,58 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         {/* Text and controls. Clicks fall through to the drag layer except on the controls.
             Controls come first in the DOM (WAI-ARIA carousel pattern), last on screen. */}
         <div className="pointer-events-none relative flex size-full flex-col justify-end">
-          <div
-            data-hero-hold=""
-            // The bottom 64px sit under the impact panel that overlaps the hero.
-            className="pointer-events-auto relative order-2 bg-brand-navy/70 pb-16 backdrop-blur"
-          >
-            <TricolourLine className="h-px" />
-            <div className="container-site flex items-center gap-3 py-2.5 lg:gap-5 lg:py-3">
-              <Button
-                variant="secondary"
-                size="icon"
-                aria-label="Previous slide"
-                className="rounded-pill"
-                onClick={() => api?.scrollPrev()}
-              >
-                <Icon icon={ArrowLeftIcon} />
-              </Button>
-              <HeroThumbRail
-                slides={slides}
-                index={index}
-                onSelect={select}
-                className="min-w-0 flex-1"
-              />
-              <Button
-                variant="secondary"
-                size="icon"
-                aria-label="Next slide"
-                className="rounded-pill"
-                onClick={() => api?.scrollNext()}
-              >
-                <Icon icon={ArrowRightIcon} />
-              </Button>
+          {SHOW_HERO_CONTROLS ? (
+            <div
+              data-hero-hold=""
+              // The bottom 64px sit under the impact panel that overlaps the hero.
+              className="pointer-events-auto relative order-2 bg-brand-navy/70 pb-16 backdrop-blur"
+            >
+              <TricolourLine className="h-px" />
+              <div className="container-site flex items-center gap-3 py-2.5 lg:gap-5 lg:py-3">
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label="Previous slide"
+                  className="rounded-pill"
+                  onClick={() => api?.scrollPrev()}
+                >
+                  <Icon icon={ArrowLeftIcon} />
+                </Button>
+                <HeroThumbRail
+                  slides={slides}
+                  index={index}
+                  onSelect={select}
+                  className="min-w-0 flex-1"
+                />
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label="Next slide"
+                  className="rounded-pill"
+                  onClick={() => api?.scrollNext()}
+                >
+                  <Icon icon={ArrowRightIcon} />
+                </Button>
+              </div>
             </div>
-          </div>
+          ) : (
+            // Keeps the text clear of the impact panel that overlaps the hero.
+            <div aria-hidden="true" className="order-2 h-16 shrink-0" />
+          )}
 
           <div className="relative order-1 container-site pb-6 lg:pb-10">
-            <ChakraProgressRing
-              headlines={slides.map((slide) => slide.headline)}
-              index={index}
-              playing={playing}
-              paused={paused}
-              onTogglePaused={() => setUserPaused(!paused)}
-              onSelect={select}
-              getProgress={getProgress}
-              className="absolute right-4 bottom-6 md:right-8 lg:right-16 lg:bottom-10"
-            />
+            {SHOW_HERO_CONTROLS && (
+              <ChakraProgressRing
+                headlines={slides.map((slide) => slide.headline)}
+                index={index}
+                playing={playing}
+                paused={paused}
+                onTogglePaused={() => setUserPaused(!paused)}
+                onSelect={select}
+                getProgress={getProgress}
+                className="absolute right-4 bottom-6 md:right-8 lg:right-16 lg:bottom-10"
+              />
+            )}
             <div data-hero-text="">
               <HeroSlideContent slides={slides} index={index} />
             </div>

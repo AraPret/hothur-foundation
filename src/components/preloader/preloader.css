@@ -101,13 +101,8 @@ html {
  * the finished flower and wordmark until the fallback fades it.
  * -------------------------------------------------------------------------------------------*/
 @media (scripting: enabled) {
-  .preloader [data-hand] {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-
-  .preloader [data-petal],
-  .preloader [data-core],
+  .preloader [data-hand],
+  .preloader [data-flower],
   .preloader [data-ring],
   .preloader__wordmark {
     opacity: 0;
@@ -132,12 +127,8 @@ html {
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: reduce) {
-  .preloader [data-hand] {
-    stroke-dashoffset: 0;
-  }
-
-  .preloader [data-petal],
-  .preloader [data-core],
+  .preloader [data-hand],
+  .preloader [data-flower],
   .preloader__wordmark {
     opacity: 1;
   }

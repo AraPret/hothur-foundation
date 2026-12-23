@@ -9,7 +9,7 @@ import { LazyCanvas } from '@/components/three/LazyCanvas';
 import type { HeroSlide } from '@/content/types';
 import { cn } from '@/lib/utils';
 
-import { heroSrc, type HeroFrame } from './constants';
+import { HERO_QUALITY, heroSrc, type HeroFrame } from './constants';
 
 // Pulls in three.js, so it loads with the canvas rather than with the page.
 const HeroScene = dynamic(() => import('./HeroScene'), { ssr: false });
@@ -35,10 +35,11 @@ function coverUrl(slide: HeroSlide): string {
     alt: '',
     fill: true,
     sizes: '100vw',
+    quality: HERO_QUALITY,
   });
   const { width = 16, height = 9 } = slide.image;
   const cssWidth = Math.max(window.innerWidth, window.innerHeight * (width / height));
-  const wanted = Math.min(1920, cssWidth * Math.min(window.devicePixelRatio, 1.5));
+  const wanted = Math.min(2560, cssWidth * Math.min(window.devicePixelRatio, 2));
   const candidates = (props.srcSet ?? '').split(', ').map((entry) => {
     const [url = '', w = '0'] = entry.split(' ');
     return { url, width: Number.parseInt(w, 10) };
@@ -99,7 +100,7 @@ export function SlideTransitionCanvas({
     <CanvasBoundary onError={handleError}>
       <LazyCanvas
         orthographic
-        maxDpr={1.5}
+        maxDpr={2}
         rootMargin="0px"
         fallback={null}
         forceFallback={failed}

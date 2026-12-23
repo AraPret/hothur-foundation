@@ -24,7 +24,7 @@ export const fragment = glsl`
   uniform vec2 uResolution; // CSS px
   uniform vec2 uMouse;      // -1..1, smoothed
   uniform float uProgress;  // 0 = A, 1 = B
-  uniform float uZoomA;     // Ken Burns, 1.06 → 1.12
+  uniform float uZoomA;     // Ken Burns, 1.03 → 1.06
   uniform float uZoomB;
   uniform float uTime;
   uniform float uDarken;
@@ -67,7 +67,7 @@ export const fragment = glsl`
     vec2 fit = screenAspect > imageAspect
       ? vec2(1.0, imageAspect / screenAspect)
       : vec2(screenAspect / imageAspect, 1.0);
-    return (uv - 0.5) * fit / zoom + 0.5 + uMouse * 0.015 * fit;
+    return (uv - 0.5) * fit / zoom + 0.5 + uMouse * 0.012 * fit;
   }
 
   vec3 sampleA(vec2 uv) { return texture2D(uTexA, coverUv(uv, uImageResA, uZoomA)).rgb; }
@@ -119,8 +119,8 @@ export function createUniforms() {
     uResolution: { value: new Vector2(1, 1) },
     uMouse: { value: new Vector2(0, 0) },
     uProgress: { value: 0 },
-    uZoomA: { value: 1.06 },
-    uZoomB: { value: 1.06 },
+    uZoomA: { value: 1.03 },
+    uZoomB: { value: 1.03 },
     uTime: { value: 0 },
     uDarken: { value: 0 },
     uSaffron: { value: new Color(CHAKRA_COLORS.saffron) },

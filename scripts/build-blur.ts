@@ -2,7 +2,7 @@
  * Builds src/content/blur.json: a tiny blurred preview of every image the homepage shows below the
  * hero. Run after changing those images: pnpm blur
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import sharp from 'sharp';
@@ -24,9 +24,16 @@ const sources = new Set([
 
 const previews: Record<string, string> = {};
 for (const src of sources) {
-  const response = await fetch(wixFit(src, 64));
-  if (!response.ok) throw new Error(`${src}: ${response.status}`);
-  const tiny = await sharp(Buffer.from(await response.arrayBuffer()))
+  // Local files (under public/) are read from disk; the rest come from the Wix CDN.
+  let original: Buffer;
+  if (src.startsWith('/')) {
+    original = readFileSync(join(import.meta.dirname, '../public', src));
+  } else {
+    const response = await fetch(wixFit(src, 64));
+    if (!response.ok) throw new Error(`${src}: ${response.status}`);
+    original = Buffer.from(await response.arrayBuffer());
+  }
+  const tiny = await sharp(original)
     .resize(12, 12, { fit: 'inside' })
     .webp({ quality: 40 })
     .toBuffer();

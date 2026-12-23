@@ -17,7 +17,7 @@ import { MapPinLabel } from '@/components/sections/MapPinLabel';
 import { PIN_COLOR, type MapPin } from '@/content/reach';
 import { useIsTouch } from '@/hooks/useIsTouch';
 
-import { createBloom, loadIndia, mapToStage } from './bloom-data';
+import { createBloom, FLOWER_CENTRE, loadIndia, loadLogo, mapToStage } from './bloom-data';
 import { createUniforms, fragment, vertex, type BloomUniforms } from './shaders/bloom';
 
 /** Scroll-driven values: written by the section's ScrollTrigger, read every frame. */
@@ -92,7 +92,10 @@ export interface BloomSceneProps {
   onReady: () => void;
 }
 
-/** Flower → India particles, with pins and the arc to Milan. Rendered by ReachSection. */
+/**
+ * The logo in particles (hands holding the flower) → India, with pins and the arc to Milan. The
+ * flower becomes the map; the hands fade away as it forms. Rendered by ReachSection.
+ */
 export function BloomScene({ count, pins, frame, onReady }: BloomSceneProps) {
   const size = useThree((state) => state.size);
   const group = useRef<Group>(null);
@@ -100,9 +103,15 @@ export function BloomScene({ count, pins, frame, onReady }: BloomSceneProps) {
   const material = useRef<ShaderMaterial>(null);
   const arc = useRef<Object3D>(null);
   const announced = useRef(false);
+  /** The flower's particles are in place: until then, nothing is worth showing. */
+  const flowerReady = useRef(false);
 
   const data = useMemo(() => createBloom(count), [count]);
-  const [uniforms] = useState(createUniforms);
+  const [uniforms] = useState(() => {
+    const u = createUniforms();
+    u.uCentre.value.set(FLOWER_CENTRE.x, FLOWER_CENTRE.y);
+    return u;
+  });
 
   const stage = stageRect(size.width, size.height);
   const worldPerPx = VIEW_HEIGHT / size.height;
@@ -111,13 +120,21 @@ export function BloomScene({ count, pins, frame, onReady }: BloomSceneProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadIndia(data, controller.signal)
+    const refresh = (names: string[]) => {
+      for (const name of names) {
+        const attribute = geometry.current?.getAttribute(name);
+        if (attribute) attribute.needsUpdate = true;
+      }
+    };
+    // Without the logo's particles the section keeps its static logo.
+    loadLogo(data, controller.signal)
       .then(() => {
-        for (const name of ['aMap', 'aColorB']) {
-          const attribute = geometry.current?.getAttribute(name);
-          if (attribute) attribute.needsUpdate = true;
-        }
+        refresh(['position', 'aColorA', 'aMap', 'aColorB']);
+        flowerReady.current = true;
       })
+      .catch(() => undefined);
+    loadIndia(data, controller.signal)
+      .then(() => refresh(['aMap', 'aColorB']))
       .catch(() => undefined); // the flower still works without the map
     return () => controller.abort();
   }, [data]);
@@ -129,7 +146,7 @@ export function BloomScene({ count, pins, frame, onReady }: BloomSceneProps) {
     update(u, clock.elapsedTime, frame.current, pointSize, pointer.current);
     dolly(camera, frame.current.dolly);
     fade(arc.current, frame.current.pins);
-    if (!announced.current) {
+    if (!announced.current && flowerReady.current) {
       announced.current = true;
       requestAnimationFrame(onReady); // after the draw that compiles the shader
     }
@@ -155,6 +172,7 @@ export function BloomScene({ count, pins, frame, onReady }: BloomSceneProps) {
           <bufferAttribute attach="attributes-aColorA" args={[data.flowerColor, 3]} />
           <bufferAttribute attach="attributes-aColorB" args={[data.mapColor, 3]} />
           <bufferAttribute attach="attributes-aRand" args={[data.rand, 4]} />
+          <bufferAttribute attach="attributes-aKind" args={[data.kind, 1]} />
         </bufferGeometry>
         <shaderMaterial
           ref={material}

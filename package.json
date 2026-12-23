@@ -17,6 +17,8 @@
     "blur": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-blur.ts",
     "analyze": "next experimental-analyze",
     "logo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/trim-logo.ts",
+    "logo:extract": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/extract-logo.ts",
+    "photos:leaders": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prepare-leader-photos.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",

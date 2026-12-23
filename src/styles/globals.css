@@ -526,9 +526,11 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
 /* display-xl, but shrunk until the headline's longest word (--longest = its letter count) fits. */
 .hero-headline {
   font-size: min(
-    clamp(2.5rem, min(7.5vw, 13svh), 7.5rem),
+    clamp(2.25rem, min(5.25vw, 10svh), 5.25rem),
     calc((100vw - 3rem) / (var(--longest, 8) * 0.78))
   );
+  /* Lifts the type off busy photos without a heavy overlay. */
+  text-shadow: 0 2px 24px rgb(7 11 31 / 0.45);
 }
 
 /* Fallback visuals (no WebGL): crossfade plus Ken Burns. */
@@ -536,7 +538,7 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
   animation: hero-fade 0.8s ease-in-out both;
 }
 .hero-kenburns {
-  scale: 1.06;
+  scale: 1.02;
   animation: hero-kenburns 8s linear both;
 }
 @keyframes hero-fade {
@@ -546,7 +548,14 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
 }
 @keyframes hero-kenburns {
   to {
-    scale: 1.12;
+    scale: 1.06;
+  }
+}
+/* Ara Lumière: the soft lights drifting over the marble. */
+@keyframes ara-glow {
+  to {
+    translate: 6% -8%;
+    scale: 1.15;
   }
 }
 @keyframes scroll-cue {
@@ -595,16 +604,19 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
 .wipe-flower {
   animation: wipe-flower linear both;
 }
+/* The logo's flower turns open and lands upright (saffron on top), then closes the other way. */
 @keyframes wipe-flower {
   0%,
-  30%,
-  75%,
-  100% {
-    transform: scale(0);
+  30% {
+    transform: rotate(-120deg) scale(0);
   }
   45%,
   60% {
-    transform: rotate(120deg) scale(1);
+    transform: rotate(0deg) scale(1);
+  }
+  75%,
+  100% {
+    transform: rotate(120deg) scale(0);
   }
 }
 

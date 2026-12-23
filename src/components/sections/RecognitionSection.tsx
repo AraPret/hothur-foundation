@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ChakraFlower } from '@/components/brand/ChakraFlower';
+import { LOGO_LAYERS } from '@/components/brand/logo-art';
 import { Marquee } from '@/components/motion/Marquee';
 import { ArrowLink } from '@/components/ui/arrow-link';
 import { Container } from '@/components/ui/container';
@@ -74,7 +74,7 @@ export function RecognitionSection({ awards, press }: { awards: Award[]; press: 
       {/* Drawn once; every separator reuses it. */}
       <svg aria-hidden="true" className="absolute size-0">
         <symbol id="chakra-glyph" viewBox="0 0 200 200">
-          <ChakraFlower size={200} decorative />
+          <image href={LOGO_LAYERS.flowerMark} width={200} height={200} />
         </symbol>
       </svg>
 

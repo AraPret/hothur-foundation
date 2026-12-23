@@ -16,8 +16,9 @@ import { gsap } from '@/lib/gsap';
 import { SLIDE_MS, TRANSITION_S, type HeroFrame } from './constants';
 import { createUniforms, fragment, vertex, type PetalUniforms } from './shaders/petalDissolve';
 
-const ZOOM_FROM = 1.06;
-const ZOOM_TO = 1.12;
+// Kept small: every bit of zoom enlarges (and softens) the photo. 1.03 still covers the parallax.
+const ZOOM_FROM = 1.03;
+const ZOOM_TO = 1.06;
 
 export interface HeroSceneProps {
   /** Resolves a slide's image URL. Called in the browser only. */

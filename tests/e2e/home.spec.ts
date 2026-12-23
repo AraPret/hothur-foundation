@@ -25,13 +25,12 @@ test('sections appear in the agreed order', async ({ page }) => {
   expect(ids).toEqual([
     'hero',
     'impact',
-    // The introduction has no id: nothing links to it.
+    // Who we are and Leadership are on the About page (/about).
     'causes',
     'initiatives',
     'reach',
     'programmes',
-    'leadership',
-    'ara-lumiere',
+    // Ara Lumière has its own page (/ara-lumiere).
     'recognition',
     'associates',
     'donate',

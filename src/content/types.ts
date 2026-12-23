@@ -41,6 +41,8 @@ export interface ContentImage {
   height?: number;
   /** Tiny blurred preview (data URL), added by src/lib/blur.ts. */
   blur?: string;
+  /** Where to keep in frame when the image is cropped to fit (a CSS object-position). */
+  focus?: string;
   /**
    * Publishing consent for identifiable people. `true` = recorded, `false` = people are
    * shown and consent is not yet recorded, `undefined` = no identifiable people (logos,

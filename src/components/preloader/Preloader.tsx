@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useEffect, useRef, useState } from 'react';
+import { preload } from 'react-dom';
 
 import { useLenis } from '@/components/motion/SmoothScrollProvider';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -8,7 +9,7 @@ import { prefersReducedMotion } from '@/hooks/useReducedMotion';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 
-import { BloomSVG, RING_TIP } from './BloomSVG';
+import { BloomSVG, CORE, LOGO_LAYERS, RING_TIP } from './BloomSVG';
 import { isPreloaderDone, usePreloaderControl } from './PreloaderContext';
 import { useAssetProgress } from './useAssetProgress';
 
@@ -17,15 +18,14 @@ import { useAssetProgress } from './useAssetProgress';
  * (3s), then the 1s exit reveals the page. To change the length, scale these together.
  */
 const T = {
-  handsDraw: 0,
-  handsDuration: 0.8,
-  bloom: 0.5,
-  petalDuration: 0.7,
-  /** Delay between petals; the last of 24 starts at bloom + 23 × this. Bloom ends ≈ 2.35s. */
-  petalEach: 0.05,
-  coreDuration: 0.6,
-  /** The progress ring appears; the core starts turning. */
-  core: 0.6,
+  hands: 0,
+  handsDuration: 0.9,
+  bloom: 0.55,
+  bloomDuration: 1.3,
+  /** The progress ring appears. */
+  ring: 0.6,
+  /** The flower starts breathing once it has bloomed. */
+  breathe: 1.85,
   wordmark: 2.25,
   charDuration: 0.45,
   charEach: 0.035,
@@ -73,9 +73,9 @@ function focusMain() {
  * The bloom preloader (master plan §4.1–§4.4). Server-rendered as the first element in <body>, so
  * it covers the page from the first frame; hydration hands it to GSAP:
  *
- *   0.0–0.8   cupped hands draw on
- *   0.5–2.35  24 petals bloom in a spiral from 12 o'clock; the violet core pops in
- *   0.6 →     core spokes turn; the ring follows real loading progress
+ *   0.0–0.9   the cupped hands rise in from either side
+ *   0.55–1.85 the flower blooms between them, turning open around its violet core
+ *   0.6 →     the ring follows real loading progress; the flower breathes
  *   2.25–3.0  wordmark rises, "Since 2011" fades in
  *   3.0–4.0   hands part, the flower grows and its core opens into a circle that reveals the page
  *             (if loading is still running at 3s, the exit starts anyway).
@@ -96,6 +96,11 @@ export function Preloader() {
   const controls = useRef<{ setProgress?: (p: number) => void; skip?: () => void }>({});
 
   const progress = useAssetProgress(phase === 'intro');
+
+  // The logo layers are on screen from the first frame: fetch them with the HTML.
+  for (const href of Object.values(LOGO_LAYERS)) {
+    preload(href, { as: 'image', type: 'image/webp', fetchPriority: 'high' });
+  }
 
   // Lenis is created by the provider's effect, which runs after ours: react when it appears.
   useEffect(() => {
@@ -162,9 +167,8 @@ export function Preloader() {
 
       const q = gsap.utils.selector(root);
       const [handL, handR] = q('[data-hand]');
-      const petals = q('[data-petal]');
       const flower = q('[data-flower]');
-      const spokes = q('[data-spokes]');
+      const breath = q('[data-flower-breath]');
       const ring = q('[data-ring]');
       const ringProgress = q('[data-ring-progress]')[0];
       const ringTip = q('[data-ring-tip]')[0];
@@ -172,8 +176,9 @@ export function Preloader() {
       const title = q('.preloader__title')[0];
       const since = q('.preloader__since');
       const skipButton = q('.preloader__skip');
-      const coreGroup = q('[data-core]');
-      const core = q('[data-core] circle')[0];
+      const core = q('[data-core]')[0];
+      // GSAP's svgOrigin: the flower turns and grows around its core.
+      const coreOrigin = `${CORE.x} ${CORE.y}`;
 
       /* Real progress → ring, smoothed so it never jumps (or goes backwards). */
       const shown = { value: 0 };
@@ -210,6 +215,7 @@ export function Preloader() {
           return;
         }
         intro.pause();
+        breathe.pause();
         capCall.kill();
         // The hole starts exactly at the flower's core, wherever the layout put it.
         const box = core?.getBoundingClientRect();
@@ -222,11 +228,7 @@ export function Preloader() {
           .timeline({ onComplete: () => finish(true) })
           .to(handL ?? [], { x: -60, opacity: 0, duration: 0.7, ease: 'power2.in' }, 0)
           .to(handR ?? [], { x: 60, opacity: 0, duration: 0.7, ease: 'power2.in' }, 0)
-          .to(
-            flower,
-            { scale: 1.4, transformOrigin: '50% 50%', duration: 0.7, ease: 'power2.in' },
-            0,
-          )
+          .to(flower, { scale: 1.4, svgOrigin: coreOrigin, duration: 0.7, ease: 'power2.in' }, 0)
           .to([wordmark, ring, skipButton].flat(), { opacity: 0, duration: 0.4 }, 0)
           .fromTo(root, { '--r': '0%' }, { '--r': '150%', duration: 0.9, ease: 'expo.inOut' }, 0.1)
           .timeScale(speed);
@@ -239,52 +241,44 @@ export function Preloader() {
 
       /* Intro. */
       const split = SplitText.create(title ?? [], { type: 'chars', mask: 'chars' });
-      // Petals share one path: rotate and scale each around the flower's centre (its local 0,0).
-      const bbox = (petals[0] as SVGGraphicsElement | undefined)?.getBBox();
-      const petalOrigin = bbox ? `${-bbox.x}px ${-bbox.y}px` : '50% 100%';
-
-      const spin = gsap.to(spokes, {
-        rotation: 360,
-        transformOrigin: '50% 50%',
-        duration: 6,
-        ease: 'none',
+      const breathe = gsap.to(breath, {
+        scale: 1.035,
+        svgOrigin: coreOrigin,
+        duration: 1.4,
+        ease: 'sine.inOut',
+        yoyo: true,
         repeat: -1,
         paused: true,
       });
 
+      // Each hand swings up from below its wrist, from its own side.
+      const handFrom = (side: 1 | -1) => ({
+        x: 36 * side,
+        y: 40,
+        rotation: 10 * side,
+        opacity: 0,
+        transformOrigin: '50% 100%',
+      });
+      const handTo = { x: 0, y: 0, rotation: 0, opacity: 1, duration: T.handsDuration };
+
       const intro = gsap
-        .timeline()
-        .to(
-          [handL, handR].filter(Boolean),
-          {
-            strokeDashoffset: 0,
-            duration: T.handsDuration,
-            ease: 'power2.inOut',
-          },
-          T.handsDraw,
-        )
+        .timeline({ defaults: { ease: 'power3.out' } })
+        .fromTo(handL ?? [], handFrom(-1), handTo, T.hands)
+        .fromTo(handR ?? [], handFrom(1), handTo, T.hands + 0.08)
         .fromTo(
-          petals,
-          { scale: 0, rotation: -20, opacity: 0, transformOrigin: petalOrigin },
+          flower,
+          { scale: 0, rotation: -90, opacity: 0, svgOrigin: coreOrigin },
           {
             scale: 1,
             rotation: 0,
             opacity: 1,
-            duration: T.petalDuration,
-            ease: 'back.out(1.6)',
-            // PETALS are indexed clockwise from 12 o'clock, so document order is a spiral.
-            stagger: { each: T.petalEach, from: 'start' },
+            duration: T.bloomDuration,
+            ease: 'back.out(1.4)',
           },
           T.bloom,
         )
-        .fromTo(
-          coreGroup,
-          { scale: 0, opacity: 0, transformOrigin: '50% 50%' },
-          { scale: 1, opacity: 1, duration: T.coreDuration, ease: 'back.out(1.6)' },
-          T.bloom,
-        )
-        .to(ring, { opacity: 1, duration: 0.4, ease: 'power2.out' }, T.core)
-        .call(() => void spin.play(), [], T.core)
+        .to(ring, { opacity: 1, duration: 0.4, ease: 'power2.out' }, T.ring)
+        .call(() => void breathe.play(), [], T.breathe)
         .set(wordmark, { opacity: 1 }, T.wordmark)
         .from(
           split.chars,
@@ -316,6 +310,7 @@ export function Preloader() {
       window.addEventListener('keydown', onKey);
 
       return () => {
+        breathe.kill();
         window.removeEventListener('keydown', onKey);
         controls.current = {};
         unlock();
