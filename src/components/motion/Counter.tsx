@@ -25,6 +25,8 @@ export interface CounterProps {
    * also works inside horizontal scrollers.
    */
   trigger?: 'scroll' | 'visible';
+  /** false = show the final value without counting (e.g. an ordinal such as "3rd"). Default true. */
+  animate?: boolean;
   className?: string;
   prefixClassName?: string;
   /** Classes for a "+" in the suffix. */
@@ -56,6 +58,7 @@ export function Counter({
   duration = 2,
   start = 'top 90%',
   trigger = 'scroll',
+  animate = true,
   className,
   prefixClassName,
   plusClassName,
@@ -67,7 +70,7 @@ export function Counter({
   useGSAP(
     () => {
       const digits = digitsRef.current;
-      if (!digits) return;
+      if (!digits || !animate) return;
       return createLazyMotion(ref.current, {
         desktop: () => {
           const state = { n: 0 };
@@ -97,7 +100,7 @@ export function Counter({
     },
     {
       scope: ref,
-      dependencies: [value, decimals, format, duration, start, trigger, final],
+      dependencies: [value, decimals, format, duration, start, trigger, final, animate],
       revertOnUpdate: true,
     },
   );

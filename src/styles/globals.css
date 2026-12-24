@@ -665,3 +665,190 @@ body.has-custom-cursor *:not(input, textarea, select, [contenteditable]) {
     animation: none;
   }
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * Cause pages (docs/cause-pages.md)
+ * -----------------------------------------------------------------------------------------------*/
+/* Text in the cause's accent, AA in both themes. Declared on every theme scope inside the page, so
+   each resolves its own token (a custom property inherits its value already resolved). */
+[data-accent='saffron'],
+[data-accent='saffron'] [data-theme] {
+  --accent-fg: var(--saffron);
+  --accent-fg-2: var(--saffron);
+}
+[data-accent='violet'],
+[data-accent='violet'] [data-theme] {
+  --accent-fg: var(--violet);
+  --accent-fg-2: var(--violet);
+}
+[data-accent='chakra'],
+[data-accent='chakra'] [data-theme] {
+  --accent-fg: var(--chakra);
+  --accent-fg-2: var(--chakra);
+}
+[data-accent='green'],
+[data-accent='green'] [data-theme] {
+  --accent-fg: var(--green);
+  --accent-fg-2: var(--green);
+}
+[data-accent='saffron-violet'],
+[data-accent='saffron-violet'] [data-theme] {
+  --accent-fg: var(--saffron);
+  --accent-fg-2: var(--violet);
+}
+@utility text-accent-fg {
+  color: var(--accent-fg, var(--saffron));
+}
+
+/* How much of the top of the screen the header covers right now: it hides on the way down. Sticky
+   bars sit just under it and follow it up and down.
+   Scoped to cause pages: changing a custom property on :root restyles the whole document each
+   time the header hides or shows, which is enough to delay other pages' scroll observers. */
+[data-cause-page] {
+  --header-visible-h: var(--header-h);
+}
+:root:has(header[data-hidden]) [data-cause-page] {
+  --header-visible-h: 0px;
+}
+@utility top-header-visible {
+  top: var(--header-visible-h, var(--header-h));
+  transition: top 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The hero's scroll cue: three slow passes, then it rests. */
+.cause-scroll-cue {
+  animation: scroll-cue 1.8s ease-in-out 3; /* then the full line stays */
+}
+@media (prefers-reduced-motion: reduce) {
+  .cause-scroll-cue {
+    animation: none;
+  }
+}
+
+/* A cause page's h1: display size, shrunk until its longest word (--longest letters) fits. */
+.cause-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: min(clamp(2.75rem, 7vw, 6.5rem), calc((100vw - 2.5rem) / (var(--longest, 8) * 0.74)));
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Emphasis as a soft highlighter stroke behind the words (HighlightOnEnter draws it in once). The
+   stroke covers the lower part of the letters; the text keeps its own colour and contrast. */
+.cause-highlight [data-emphasis] {
+  text-decoration: none;
+  background-image: linear-gradient(
+    transparent 56%,
+    color-mix(in srgb, var(--a1) 34%, transparent) 56%,
+    color-mix(in srgb, var(--a1) 34%, transparent) 92%,
+    transparent 92%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* "Not just physical abuse" (FormsOfAbuse): pointing at or focusing a large word softly lights the
+   same word in the paragraph beside it. Decorative; the paragraph reads the same either way. */
+[data-forms-paragraph] [data-emphasis] {
+  border-radius: 0.2em;
+  transition:
+    background-color 0.6s ease,
+    text-decoration-color 0.6s ease;
+}
+[data-forms-paragraph] [data-emphasis][data-active] {
+  background-color: color-mix(in srgb, var(--a1) 32%, transparent);
+  text-decoration-color: var(--accent-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-forms-paragraph] [data-emphasis] {
+    transition: none;
+  }
+}
+
+/* The age line (Child Marriage): a native range input, restyled. The track fills in the accent up
+   to the thumb (`--fill`, set from the value); the thumb is 28px inside a 44px-tall control, so it
+   is easy to take with a finger, and gets a visible focus ring. `--thumb` also places the scale's
+   ticks under the thumb's centre (AgeLine's Scale). */
+[data-age-line] {
+  --thumb: 1.75rem;
+}
+.age-range,
+.age-range-static {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+}
+.age-range {
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.age-range-static {
+  background: linear-gradient(var(--border), var(--border)) center / 100% 6px no-repeat;
+}
+.age-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--a2) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+.age-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.age-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--a2);
+}
+.age-range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(3px - var(--thumb) / 2);
+  border: 3px solid var(--a2);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--a2) 16%, transparent);
+  transition: box-shadow 0.2s ease;
+}
+.age-range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  box-sizing: border-box;
+  border: 3px solid var(--a2);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--a2) 16%, transparent);
+}
+.age-range:focus {
+  outline: none;
+}
+.age-range:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+.age-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--fg);
+}
+.age-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .age-range::-webkit-slider-thumb {
+    transition: none;
+  }
+}

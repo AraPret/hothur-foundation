@@ -1,9 +1,6 @@
 import { wix } from './media.ts';
 import type { Cause } from './types.ts';
 
-/** The legacy site gives these figures without naming where they come from (see notes.ts). */
-const SOURCE = 'Hothur Foundation';
-
 /**
  * The five causes. Blurbs are the homepage card text; `body` and `stats` are the full cause
  * pages. Source: hothurfoundation.com, read on 2026-12-09. Only spelling and typing errors
@@ -16,13 +13,15 @@ export const causes: Cause[] = [
   {
     slug: 'crime-against-women',
     title: 'Crime Against Women',
+    // The legacy page's own heading; the homepage card keeps the singular.
+    pageTitle: 'Crimes Against Women',
     accent: 'saffron-violet',
     blurb:
       'Crimes against women have only increased in the past years. With all the social stigmas and taboos attached, women are not able to voice their opinions freely let alone report crimes unafraid.',
     heroStat: {
       value: 3,
       prefix: '1 in ',
-      label: 'women experience physical or sexual violence in their lifetime',
+      label: 'females experience physical or sexual violence in their lifetime',
       display: '1 in 3',
       source: 'UN data report',
     },
@@ -77,6 +76,7 @@ export const causes: Cause[] = [
           '71% of all human trafficking victims worldwide are females, and 3 out of 4 of these women and girls are sexually exploited. It is important to note that the official statistics reflect only a glimpse of the actual magnitude of crimes.',
           'Hothur Foundation is working towards a violence free future with empowered and free women by uplifting women with economic opportunities, educating children, engaging men in jobs.',
         ],
+        emphasis: ['It is not okay to be exploited and you are not alone!'],
       },
       {
         heading: 'Dowry',
@@ -122,7 +122,6 @@ export const causes: Cause[] = [
       value: 228,
       label: 'cases recorded in 2018, only ONE conviction',
       display: '228',
-      source: SOURCE,
     },
     stats: [
       {
@@ -162,8 +161,18 @@ export const causes: Cause[] = [
           'The crime of acid attacks leads to fatal second and third degree burns which in most cases are not recoverable. They need intensive medical care and multiple surgeries to become as close to normal. The fight for recovery is a long and difficult one but we hope to achieve victory over violence for these brave women who have been through unimaginable things in life.',
           'Hothur Foundation CEO also champions the SKIN BANKING and Skin Donation campaign for acid attack survivors in India and is working hard to popularise this across the world; a procedure that helps save victims’ lives by replacing burnt skin with grafted one and bank the skin for acid survivors.',
         ],
+        // The causes named in the first paragraph, highlighted where they stand.
+        emphasis: [
+          'rejected marriage or sexual advances',
+          'marital discord',
+          'dowry',
+          'sadistic pleasure',
+          'a bump in the male ego',
+        ],
       },
     ],
+    needsVerification: true,
+    note: 'Paragraph 2 says “no law has been passed to protect these victims or against the perpetrator”. Awaiting review by the Foundation: keep the sentence as written until they confirm or correct it.',
     cta: { label: 'Support Us', href: '/causes/acid-attack' },
     image: wix(
       '1605db_f37d7df0285043e4a21428672f258d56~mv2.jpg',
@@ -184,7 +193,6 @@ export const causes: Cause[] = [
       suffix: '%',
       label: 'increase in domestic violence cases during the Covid-19 pandemic',
       display: '92%',
-      source: SOURCE,
     },
     stats: [
       {
@@ -211,16 +219,42 @@ export const causes: Cause[] = [
         display: '14%',
       },
     ],
+    // Four unheaded sections so each can carry its own `emphasis` (the cause page reads them by
+    // position: the forms of abuse, why it stays hidden, changing it at the root, a safe place).
     body: [
       {
         paragraphs: [
           'Contrary to what most people believe, domestic violence is not just physical abuse, it can be emotional, mental, psychological, verbal or any form of harassment. During the covid-19 pandemic, domestic violence and gender based violence against women has emerged as a big public health threat with studies showing a 92% increase in domestic violence cases throughout the country.',
+        ],
+        emphasis: ['emotional', 'mental', 'psychological', 'verbal', 'any form of harassment'],
+      },
+      {
+        paragraphs: [
           'Restrictive mobility and fear of getting caught prevent abuse victims from seeking help and reaching out to their regular support systems.',
           'Increased interaction between couples, frustration, fear, food insecurity, uncertainty, and unemployment may create a notion of inadequacy in men leading to tensions victimising women and using violence as a way to assert their authority over women.',
           'In spite of several initiations domestic violence still has a disturbing rate in India. More so during the current lockdown situation. Almost every third married woman has faced domestic violence by their husband, of which only 14% choose to seek help.',
+        ],
+      },
+      {
+        paragraphs: [
           'The foundational challenge faced by our society when it comes to domestic violence is the lack of education among children and especially the stigma attached with girls. Dealing with uneducated men and counselling them is an extremely important step in this process of overcoming the issue, as most cases of violence happen due to temper tantrums. We are trying to work at a grass-root level to educate, counsel, employ and secure men.',
           'A safe and happy upbringing of children is imperative especially by how their parents behave and treat each other. We are trying to give little boys in our schools the right message and educate them with the right knowledge of gender equality and treating all with respect.',
+        ],
+        emphasis: [
+          'educate, counsel, employ and secure men',
+          'upbringing of children',
+          'gender equality',
+        ],
+      },
+      {
+        paragraphs: [
           'The fight to stop this maltreatment against women is a long one, however we must do everything possible to succour this cause. With our initiative #HothurEmpowers, Hothur Foundation aims to help victims of domestic and gender based violence get their lives back on track. Currently the foundation is sheltering these women and their children in safe homes and helping them get back to normal with psychological counselling, rehabilitative therapy, financial aid and medical treatment.',
+        ],
+        emphasis: [
+          'psychological counselling',
+          'rehabilitative therapy',
+          'financial aid',
+          'medical treatment',
         ],
       },
     ],
@@ -243,7 +277,6 @@ export const causes: Cause[] = [
       suffix: '%',
       label: 'of trafficking victims are female',
       display: '80%',
-      source: SOURCE,
     },
     stats: [
       {
@@ -283,14 +316,42 @@ export const causes: Cause[] = [
         display: '50%',
       },
     ],
+    // Two unheaded sections, one per paragraph, so each carries its own `emphasis` (the cause page
+    // splits them into sentences by structure: see traffickingParts()). Paragraph 1: the opening
+    // statement, then the routes a recruiter uses and, last, what the migrants believe they are
+    // getting. Paragraph 2: the six conditions, then the two parts of the Foundation's answer.
     body: [
       {
         paragraphs: [
           'Human trafficking can be explained as modern slavery where humans are transported deceitfully or forcefully or kidnapped for (child) labour, sexual exploitation, organ removal or for other financial benefits. Human Trafficking is an issue faced across the globe with about 10 lakh cases reported each year. Trafficking recruiters may seek migrants via the internet, local contacts, faulty employment agencies, whereas the migrants believe their transfer to be an opportunity to escape from their poor living conditions. Sex traffickers use a variety of ways to condition their victims, including subjecting them to starvation, rape, gang rape, physical abuse, beating, confinement, threats of violence toward the victim and victim’s family, forced drug use and shame.',
+        ],
+        emphasis: [
+          'modern slavery',
+          '10 lakh cases reported each year',
+          'the internet',
+          'local contacts',
+          'faulty employment agencies',
+          'an opportunity to escape from their poor living conditions',
+        ],
+      },
+      {
+        paragraphs: [
           'Adverse living conditions in countries relating to political tensions, religious oppression, natural disasters, poverty, war and globalisation are the stems for human trafficking. Hothur Foundation seeks to put an end to this crime that defrauds and exploits people who most commonly are in search of better lives by providing them with safe and stable employment opportunities and educating them towards these crimes.',
+        ],
+        emphasis: [
+          'political tensions',
+          'religious oppression',
+          'natural disasters',
+          'poverty',
+          'war',
+          'globalisation',
+          'safe and stable employment opportunities',
+          'educating them',
         ],
       },
     ],
+    needsVerification: true,
+    note: 'Two published figures differ: this page says “More than 80% of trafficking victims are female”, while the Crime Against Women page says “71% of all human trafficking victims worldwide are females”. Both are kept as published until the Foundation confirms which figure (and its source) is correct.',
     cta: { label: 'Read Now', href: '/causes/trafficking' },
     image: wix(
       '1605db_2fc1d2bf9c944141a137133d1926b7a8~mv2.jpg',
@@ -309,7 +370,6 @@ export const causes: Cause[] = [
       suffix: ' lakh',
       label: 'girls under 18 get married in India',
       display: '15 lakh',
-      source: SOURCE,
     },
     stats: [
       {
@@ -335,15 +395,35 @@ export const causes: Cause[] = [
         display: '16%',
       },
     ],
+    // Three unheaded sections, one per paragraph, so each carries its own `emphasis` (the cause
+    // page reads them by position, never by wording: see childMarriageParts()). Paragraph 2's
+    // `emphasis` are the four things a child loses, shown as petals; `setApart` marks the one that is
+    // a harm and not a right, which the page draws differently.
     body: [
       {
         paragraphs: [
           'Child marriage is a major violator of children’s rights, exposing them to the risk of violence and exploitation. Child marriage is a serious offence affecting both boys as well as girls, however, girls are more often and disproportionately hit by it.',
+        ],
+        emphasis: [
+          'both boys as well as girls',
+          'girls are more often and disproportionately hit by it',
+        ],
+      },
+      {
+        paragraphs: [
           'The minimum legal age for marriage in India is 18 years for girls and 21 years for boys. Child marriage has long standing adverse influences on the lives of young girls and henceforth on the society and community, preventing them from their right to education, health, protection, under age labour and more. The girl child is also more prone to the risk of underlying diseases and health threats with the increased chances of childbirth at a young age.',
+        ],
+        emphasis: ['education', 'health', 'protection', 'under age labour'],
+        setApart: ['under age labour'],
+      },
+      {
+        paragraphs: [
           'Child marriage in India is a complex socio cultural issue rooting back to stereotypes, societal norms and regressive gender based discriminatory behaviours. Hothur Foundation is trying to educate children and society about their basic rights working on a grass root level to eliminate this act of violence.',
         ],
       },
     ],
+    needsVerification: true,
+    note: 'The statistic “India has the largest number of brides in the world – one-third of the global total” may have meant “child brides”. It is kept as published until the Foundation confirms the wording.',
     cta: { label: 'Know More', href: '/causes/child-marriage' },
     image: wix(
       '1605db_7a20fa7d1ea24b62a5cd28c7f635688a~mv2.jpg',

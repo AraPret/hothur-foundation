@@ -25,6 +25,8 @@ Anything that changes a fact (a number, a name, a registration) was **not** corr
 | Domestic Violence              | #HothurEmpowers , Hothur Foundation                       | #HothurEmpowers, Hothur Foundation                          |
 | Trafficking                    | across th globe                                           | across the globe                                            |
 | Child Marriage                 | educate children anf society                              | educate children and society                                |
+| Crime Against Women: 30%       | … subjected to either physical and/or sexual              | … physical and/or sexual violence. (the legacy text stops)  |
+| Cause statistics               | lower-case start, no full stop (e.g. “cases reported …”)  | capital letter and full stop, words unchanged               |
 | Ara Lumière                    | spaces before commas (“position , status”), “self -worth” | normal spacing, “self-worth”                                |
 | Approvals                      | NGO DARPAN (NITI AYOG)                                    | NGO Darpan (NITI Aayog)                                     |
 | Approvals                      | BLR/2017 -18/80G/10061                                    | BLR/2017-18/80G/10061                                       |

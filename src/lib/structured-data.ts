@@ -1,4 +1,4 @@
-import type { Leader, Office, SiteSettings } from '@/content/types';
+import type { Cause, Leader, Office, SiteSettings } from '@/content/types';
 import { getSiteUrl, SITE_NAME } from '@/lib/seo';
 
 const address = (office: Office) => ({
@@ -60,3 +60,29 @@ export function homeStructuredData(site: SiteSettings, leaders: Leader[]) {
     ],
   };
 }
+
+/**
+ * schema.org BreadcrumbList for a cause page, the same trail as its visible breadcrumb:
+ * Home › Causes (the homepage's causes section) › the page.
+ */
+export function causeBreadcrumbs(cause: Pick<Cause, 'slug' | 'title' | 'pageTitle'>) {
+  const base = getSiteUrl().origin;
+  const trail = [
+    { name: 'Home', url: `${base}/` },
+    { name: 'Causes', url: `${base}/#causes` },
+    { name: cause.pageTitle ?? cause.title, url: `${base}/causes/${cause.slug}` },
+  ];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
+/** A JSON-LD script body, escaped so that no content can close the script element. */
+export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');

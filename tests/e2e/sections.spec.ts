@@ -60,30 +60,27 @@ test.describe('causes', () => {
 
   test('statistics, sources and links', async ({ page }) => {
     await open(page);
-    const rows: [name: string, stat: string, label: string, source: string, cta: string][] = [
+    // Only "1 in 3" has a published source; the others show none (never an invented one).
+    const rows: [name: string, stat: string, label: string, source: string | null, cta: string][] =
       [
-        'Crime Against Women',
-        '1 in 3',
-        'physical or sexual violence',
-        'UN data report',
-        'Learn More',
-      ],
-      ['Acid Attack', '228', 'only ONE conviction', 'Hothur Foundation', 'Support Us'],
-      ['Domestic Violence', '92%', 'Covid-19 pandemic', 'Hothur Foundation', 'Act Now'],
-      ['Trafficking', '80%', 'of trafficking victims are female', 'Hothur Foundation', 'Read Now'],
-      [
-        'Child Marriage',
-        '15 lakh',
-        'girls under 18 get married in India',
-        'Hothur Foundation',
-        'Know More',
-      ],
-    ];
+        [
+          'Crime Against Women',
+          '1 in 3',
+          'physical or sexual violence',
+          'UN data report',
+          'Learn More',
+        ],
+        ['Acid Attack', '228', 'only ONE conviction', null, 'Support Us'],
+        ['Domestic Violence', '92%', 'Covid-19 pandemic', null, 'Act Now'],
+        ['Trafficking', '80%', 'of trafficking victims are female', null, 'Read Now'],
+        ['Child Marriage', '15 lakh', 'girls under 18 get married in India', null, 'Know More'],
+      ];
     for (const [name, stat, label, source, cta] of rows) {
       const card = causes(page).getByRole('article', { name });
       await expect(card.locator('[data-counter] .sr-only')).toHaveText(stat);
       await expect(card).toContainText(label);
-      await expect(card).toContainText(`Source: ${source}`);
+      if (source) await expect(card).toContainText(`Source: ${source}`);
+      else await expect(card).not.toContainText('Source:');
       const slug = name.toLowerCase().replaceAll(' ', '-');
       await expect(card.getByRole('link', { name: cta })).toHaveAttribute(
         'href',

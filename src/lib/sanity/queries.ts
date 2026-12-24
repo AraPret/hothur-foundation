@@ -40,9 +40,9 @@ export const heroSlidesQuery = defineQuery(`*[_type == "heroSlide"] | order(orde
 }`);
 
 export const causesQuery = defineQuery(`*[_type == "cause"] | order(order asc){
-  "slug": slug.current, title, accent, blurb,
+  "slug": slug.current, title, pageTitle, accent, blurb,
   heroStat${STAT}, stats[]${STAT},
-  body[]{ heading, paragraphs },
+  body[]{ heading, paragraphs, emphasis, setApart },
   cta{ label, href }, image${IMAGE}, legacyPath, ${FLAGS}
 }`);
 
