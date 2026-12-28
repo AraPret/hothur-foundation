@@ -157,7 +157,10 @@ export type CauseAccent = 'saffron' | 'violet' | 'chakra' | 'green' | 'saffron-v
 export interface Cause extends ContentFlags {
   slug:
     'crime-against-women' | 'acid-attack' | 'domestic-violence' | 'trafficking' | 'child-marriage';
+  /** Homepage card title. */
   title: string;
+  /** The cause page's h1, where it differs from the card title. Falls back to `title`. */
+  pageTitle?: string;
   accent: CauseAccent;
   /** Homepage card text. */
   blurb: string;
@@ -176,6 +179,17 @@ export interface Cause extends ContentFlags {
 export interface CauseSection {
   heading?: string;
   paragraphs: string[];
+  /**
+   * Phrases to give quiet emphasis on the cause page. Each must appear word for word in one of
+   * the paragraphs; the paragraph is rendered unchanged around it.
+   */
+  emphasis?: string[];
+  /**
+   * `emphasis` phrases the page shows apart from the others (Child Marriage: "under age labour" is
+   * listed with the rights a child loses, but it is a harm, so its petal is drawn differently).
+   * Each must also be in `emphasis`.
+   */
+  setApart?: string[];
 }
 
 export interface Initiative extends ContentFlags {

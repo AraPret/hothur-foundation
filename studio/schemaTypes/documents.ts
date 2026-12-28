@@ -221,7 +221,18 @@ export const cause = defineType({
   type: 'document',
   groups,
   fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'title',
+      description: 'Shown on the homepage card.',
+      type: 'string',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'pageTitle',
+      title: 'Page title',
+      description: 'The heading of the cause page, if it differs from the card title.',
+      type: 'string',
+    }),
     slugField(),
     defineField({
       name: 'accent',
@@ -247,6 +258,36 @@ export const cause = defineType({
           fields: [
             defineField({ name: 'heading', type: 'string' }),
             paragraphs('paragraphs', 'Paragraphs'),
+            defineField({
+              name: 'emphasis',
+              title: 'Quiet emphasis',
+              description:
+                'Phrases to emphasise. Each must be copied word for word from one of the paragraphs.',
+              type: 'array',
+              of: [defineArrayMember({ type: 'string' })],
+              validation: (r) =>
+                r.custom((phrases: string[] | undefined, context) => {
+                  const section = context.parent as { paragraphs?: string[] } | undefined;
+                  const missing = (phrases ?? []).find(
+                    (phrase) => !section?.paragraphs?.some((p) => p.includes(phrase)),
+                  );
+                  return missing ? `Not found in the paragraphs: “${missing}”` : true;
+                }),
+            }),
+            defineField({
+              name: 'setApart',
+              title: 'Set apart',
+              description:
+                'Emphasis phrases the page shows differently from the others (Child Marriage: a harm listed among rights). Each must also be in Quiet emphasis.',
+              type: 'array',
+              of: [defineArrayMember({ type: 'string' })],
+              validation: (r) =>
+                r.custom((phrases: string[] | undefined, context) => {
+                  const section = context.parent as { emphasis?: string[] } | undefined;
+                  const missing = (phrases ?? []).find((p) => !section?.emphasis?.includes(p));
+                  return missing ? `Not in Quiet emphasis: “${missing}”` : true;
+                }),
+            }),
           ],
           preview: {
             select: { title: 'heading' },

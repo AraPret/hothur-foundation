@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+import { causes } from './src/content/causes';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   cacheComponents: true,
@@ -14,8 +16,14 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    // TODO(§12.2): add 301 redirects from the legacy Wix URLs to the new routes.
-    return [];
+    // Permanent (308) redirects from the legacy Wix pages to the pages that replace them, read
+    // from the content (`legacyPath`), so they always match. Other legacy URLs (§12.2) follow as
+    // their pages are built.
+    return causes.map((cause) => ({
+      source: cause.legacyPath,
+      destination: `/causes/${cause.slug}`,
+      permanent: true,
+    }));
   },
   turbopack: {
     rules: {

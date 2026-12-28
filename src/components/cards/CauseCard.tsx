@@ -1,26 +1,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-
 import { Counter } from '@/components/motion/Counter';
 import { ImageReveal } from '@/components/motion/ImageReveal';
 import { buttonVariants } from '@/components/ui/button-variants';
-import type { Cause, CauseAccent } from '@/content/types';
+import { accentStyle } from '@/components/causes/accent';
+import type { Cause } from '@/content/types';
 import { blurProps } from '@/lib/image';
 import { cn } from '@/lib/utils';
 
-/** Accent colours: the top edge, the number badge, the glow behind the text and the hover ring. */
-const ACCENT: Record<CauseAccent, [from: string, to: string]> = {
-  saffron: ['#FF9933', '#FF9933'],
-  violet: ['#7B6FC0', '#7B6FC0'],
-  chakra: ['#3B4FD8', '#6B7CFF'],
-  green: ['#138808', '#4ADE80'],
-  'saffron-violet': ['#FF9933', '#7B6FC0'],
-};
-
-/** Tall photo card for one cause. `data-card-media` is the layer the scroller parallaxes. */
+/**
+ * Tall photo card for one cause. `data-card-media` is the layer the scroller parallaxes.
+ *
+ * The whole card opens the cause page: the CTA link's ::after is stretched over the card, so there
+ * is still exactly one link (its label and href unchanged), and swiping the row still scrolls it.
+ * Accent colours (src/components/causes/accent.ts) draw the top edge, the number badge, the glow
+ * behind the text and the hover ring.
+ */
 export function CauseCard({ cause, number }: { cause: Cause; number: number }) {
-  const [from, to] = ACCENT[cause.accent];
   const { heroStat } = cause;
   const titleId = `cause-${cause.slug}`;
 
@@ -28,8 +24,8 @@ export function CauseCard({ cause, number }: { cause: Cause; number: number }) {
     <article
       aria-labelledby={titleId}
       data-cursor="View"
-      style={{ '--a1': from, '--a2': to } as CSSProperties}
-      className="group/card relative isolate flex h-[70svh] min-h-[500px] w-[85vw] shrink-0 snap-center flex-col justify-end overflow-hidden rounded-panel border bg-sunken transition-[border-color,box-shadow] duration-500 hover:border-[var(--a1)] hover:shadow-[0_0_70px_-16px_var(--a1)] sm:w-[60vw] lg:w-[36vw]"
+      style={accentStyle(cause.accent)}
+      className="group/card relative isolate flex h-[70svh] min-h-[500px] w-[85vw] shrink-0 snap-center flex-col justify-end overflow-hidden rounded-panel border bg-sunken transition-[border-color,box-shadow,scale] duration-500 ease-out-expo hover:border-[var(--a1)] hover:shadow-[0_0_70px_-16px_var(--a1)] has-[a:active]:scale-[0.985] has-[a:active]:duration-150 has-[a:focus-visible]:border-[var(--a1)] has-[a:focus-visible]:shadow-[0_0_70px_-16px_var(--a1)] motion-reduce:has-[a:active]:scale-100 sm:w-[60vw] lg:w-[36vw]"
     >
       {/* Accent edge along the top. */}
       <span
@@ -85,7 +81,17 @@ export function CauseCard({ cause, number }: { cause: Cause; number: number }) {
         <p className="line-clamp-4 text-small text-brand-ivory/80 lg:line-clamp-3">{cause.blurb}</p>
         <Link
           href={cause.cta.href}
-          className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mt-1 rounded-pill')}
+          className={cn(
+            buttonVariants({ variant: 'secondary', size: 'sm' }),
+            'mt-1 rounded-pill group-hover/card:bg-fg/10 active:scale-none',
+            // Stretched over the whole card (`static` lets the ::after reach the article). The
+            // focus ring is drawn inside the card, where the scroller cannot clip it. The link
+            // itself must never get `scale` (even scale: 1, as the button's :active sets): it would
+            // become the ::after's containing block, the overlay would shrink to the button
+            // mid-click and the click would miss. The whole card scales instead.
+            "static after:absolute after:inset-0 after:z-10 after:rounded-panel after:content-['']",
+            'focus-visible:bg-fg/10 focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-chakra focus-visible:after:ring-inset',
+          )}
         >
           {cause.cta.label}
           <span className="sr-only"> about {cause.title}</span>

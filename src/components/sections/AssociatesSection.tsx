@@ -46,7 +46,7 @@ export function AssociatesSection({ partners }: { partners: Partner[] }) {
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute top-3 right-4 font-display text-xs text-fg-muted/60 tabular-nums"
+                  className="absolute top-3 right-4 font-display text-xs text-[rgb(7_11_31/0.7)] tabular-nums"
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>

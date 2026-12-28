@@ -12,7 +12,7 @@ export const collectionNotes: CollectionNote[] = [
   {
     collection: 'causes',
     kind: 'needsVerification',
-    note: 'Cause statistics: the legacy site names a source only for "1 in 3" (UN data report). The cards credit the rest to Hothur Foundation; add the original sources (e.g. NCRB) in causes.ts.',
+    note: 'Cause statistics: the legacy site names a source only for "1 in 3" (UN data report). The other figures show no source until the Foundation supplies the original ones (e.g. NCRB): add them as `source` in causes.ts.',
   },
   {
     collection: 'homepage',
