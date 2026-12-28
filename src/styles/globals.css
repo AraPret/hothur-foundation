@@ -42,6 +42,9 @@
   --duration-base: 400ms;
   --duration-slow: 700ms;
   --duration-cinematic: 1200ms;
+  --duration-draw: 1400ms;
+  --duration-linger: 2200ms;
+  --duration-ambient: 2600ms;
   --spring-stiffness: 260;
   --spring-damping: 24;
   --stagger-letters: 40ms;
@@ -317,6 +320,15 @@
 @utility text-body {
   font-size: 1rem;
   line-height: 1.7;
+}
+/* Long-form reading text on the cause pages: every multi-paragraph run uses this one size, so
+   the five pages read alike (18px on phones, 20px from md). */
+@utility text-cause-body {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  @media (width >= 48rem) {
+    font-size: 1.25rem;
+  }
 }
 @utility text-small {
   font-size: 0.875rem;

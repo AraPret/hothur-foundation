@@ -94,7 +94,7 @@ export function StatItem({
           figureClassName,
         )}
       />
-      <h3 className="text-h4 text-fg">{stat.label}</h3>
+      <h3 className="text-h4 text-balance text-fg">{stat.label}</h3>
       {stat.description && <p className="text-body text-fg-muted">{stat.description}</p>}
       {stat.source && <p className="mt-auto text-small text-fg-muted">Source: {stat.source}</p>}
     </div>

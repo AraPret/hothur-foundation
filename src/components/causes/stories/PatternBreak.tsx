@@ -7,6 +7,7 @@ import { createLazyMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { Bloom } from './Bloom';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 /** The repeating pattern: nine evenly spaced lines, each in two halves that can come apart. */
 const LINES = [-80, -60, -40, -20, 0, 20, 40, 60, 80];
@@ -33,7 +34,7 @@ export function PatternBreak({ trigger, className }: { trigger: string; classNam
           const tl = gsap.timeline({
             scrollTrigger: { trigger: target, start: 'top 88%', end: 'top 42%', scrub: 0.6 },
           });
-          tl.fromTo(halves, { opacity: 0.6 }, { opacity: 0.6, duration: 0.2 });
+          tl.fromTo(halves, { opacity: 0.6 }, { opacity: 0.6, duration: duration.fast });
           // Each half turns about its outer end, away from the middle where the line parts.
           halves.forEach((half, i) => {
             const y = LINES[Math.floor(i / 2)] ?? 0;
@@ -56,7 +57,12 @@ export function PatternBreak({ trigger, className }: { trigger: string; classNam
           tl.fromTo(
             bloom,
             { scale: 0.7 },
-            { scale: 1, transformOrigin: '50% 50%', duration: 1.2, ease: 'power2.out' },
+            {
+              scale: 1,
+              transformOrigin: '50% 50%',
+              duration: duration.cinematic,
+              ease: gsapEase.out,
+            },
             0.75,
           )
             .fromTo(

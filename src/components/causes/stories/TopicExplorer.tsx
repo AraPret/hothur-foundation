@@ -142,7 +142,7 @@ export function TopicExplorer({ topics, label }: { topics: Topic[]; label: strin
             <div className="mt-8 flex flex-col gap-6">
               {topic.paragraphs.map((paragraph, p) => (
                 <Reveal key={p} y={16} start="top 90%">
-                  <p className="text-body-l text-fg/85">
+                  <p className="max-w-[62ch] text-cause-body text-fg/85">
                     {withEmphasis(paragraph, topic.emphasis)}
                   </p>
                 </Reveal>

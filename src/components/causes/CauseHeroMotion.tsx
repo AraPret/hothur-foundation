@@ -6,7 +6,7 @@ import { isPreloaderDone, usePreloaderDone } from '@/components/preloader/Preloa
 import { WIPE } from '@/components/transitions/constants';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createResponsiveMotion } from '@/lib/motion';
-import { duration, stagger } from '@/lib/motion-tokens';
+import { duration, gsapEase, stagger } from '@/lib/motion-tokens';
 
 /**
  * The hero's one entrance: each `[data-rise]` child fades and lifts 24px, `[data-hero-art]`
@@ -38,7 +38,7 @@ export function CauseHeroMotion({
           const tl = gsap.timeline({
             paused: true,
             delay: arrivedByNavigation.current ? WIPE.covered + 0.1 : 0,
-            defaults: { ease: 'expo.out', duration: duration.slow },
+            defaults: { ease: gsapEase.easeOutExpo, duration: duration.slow },
           });
           tl.from(el.querySelectorAll('[data-rise]'), {
             y: 24,
@@ -54,13 +54,19 @@ export function CauseHeroMotion({
           // The portrait: a slow, plain fade (no zoom, no wipe across the face), then its edge light.
           const portrait = section?.querySelector('[data-hero-portrait]');
           if (portrait) {
-            tl.from(portrait, { opacity: 0, y: 12, duration: 1.8, ease: 'power2.out' }, 0);
+            tl.from(
+              portrait,
+              { opacity: 0, y: 12, duration: duration.linger, ease: gsapEase.out },
+              0,
+            );
             const edge = portrait.querySelector('[data-hero-edge]');
-            if (edge) tl.from(edge, { opacity: 0, duration: 2.2, ease: 'sine.inOut' }, 0.6);
+            if (edge)
+              tl.from(edge, { opacity: 0, duration: duration.linger, ease: gsapEase.drift }, 0.6);
           }
           // A small inset photo (Trafficking): the same slow, plain fade.
           const inset = section?.querySelector('[data-hero-inset]');
-          if (inset) tl.from(inset, { opacity: 0, y: 12, duration: 1.8, ease: 'power2.out' }, 0);
+          if (inset)
+            tl.from(inset, { opacity: 0, y: 12, duration: duration.linger, ease: gsapEase.out }, 0);
           // A framed landscape photo (Child Marriage): it opens gently from its centre, never zooms.
           const frame = section?.querySelector('[data-hero-frame]');
           if (frame) {
@@ -70,8 +76,8 @@ export function CauseHeroMotion({
               {
                 opacity: 1,
                 clipPath: 'inset(0% 0% 0% 0% round 0px)',
-                duration: 2.2,
-                ease: 'power2.out',
+                duration: duration.linger,
+                ease: gsapEase.out,
                 clearProps: 'opacity,clipPath',
               },
               0,
@@ -86,7 +92,7 @@ export function CauseHeroMotion({
               lines,
               {
                 drawSVG: 0,
-                duration: 1.6,
+                duration: duration.draw,
                 ease: 'power2.inOut',
                 stagger: { amount: 1.4, from: 'random' },
               },
@@ -96,10 +102,15 @@ export function CauseHeroMotion({
           // A framed photo: the navy veil lifts slowly, then the accent light comes up on the face.
           const veil = section?.querySelector('[data-hero-veil]');
           if (veil)
-            tl.fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 2.6, ease: 'sine.inOut' }, 0);
+            tl.fromTo(
+              veil,
+              { opacity: 1 },
+              { opacity: 0, duration: duration.ambient, ease: gsapEase.drift },
+              0,
+            );
           const light = section?.querySelector('[data-hero-light]');
           if (veil && light) {
-            tl.from(light, { opacity: 0, duration: 2.4, ease: 'sine.inOut' }, 1.2);
+            tl.from(light, { opacity: 0, duration: duration.linger, ease: gsapEase.drift }, 1.2);
           }
           timeline.current = tl;
           if (isPreloaderDone()) tl.play();

@@ -8,7 +8,8 @@ async function open(page: Page, query = '?lowend=1') {
 }
 
 const causes = (page: Page) => page.locator('#causes');
-const pinned = (page: Page) => page.locator('[data-pinned]');
+// Only the causes row: the initiatives section further down pins its own stage too.
+const pinned = (page: Page) => causes(page).locator('[data-pinned]');
 const counter = (page: Page) => causes(page).getByText(/^0\d — 05$/);
 
 /** Document position where the causes row gets pinned. */

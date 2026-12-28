@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 /**
  * The brand's teardrop petal (chakra-geometry's PETAL_PATH) left open: the outline stops short of
@@ -41,7 +42,7 @@ export function OpenPetals({ className }: { className?: string }) {
                 rotate: (i: number) => (i % 2 ? 1 : -1) * (14 + (i % 5) * 6),
                 scale: 0.6,
                 svgOrigin: '0 0',
-                duration: 1.6,
+                duration: duration.draw,
                 ease: 'power2.inOut',
                 stagger: 0.05,
               },
@@ -49,7 +50,7 @@ export function OpenPetals({ className }: { className?: string }) {
             )
             .from(
               svg.querySelectorAll('[data-open-petal]'),
-              { drawSVG: 0, duration: 1.6, ease: 'power2.out', stagger: 0.08 },
+              { drawSVG: 0, duration: duration.draw, ease: gsapEase.out, stagger: 0.08 },
               0.7,
             )
             .from(

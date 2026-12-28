@@ -41,7 +41,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('next/dynamic', async () => {
   const { lazy } = await import('react');
   return {
-    default: (load: () => Promise<ComponentType<never>>) =>
+    default: <P extends object>(load: () => Promise<ComponentType<P>>) =>
       lazy(async () => ({ default: await load() })),
   };
 });

@@ -1026,3 +1026,133 @@ test('moving between cause pages: top of the page, transition, no leaked ScrollT
     )
     .toBeLessThan(0.05);
 });
+
+test.describe('the journey through the causes', () => {
+  test('homepage card → every cause in turn → back, back → homepage causes', async ({ page }) => {
+    await open(page, '/?lowend=1');
+    const first = causes[0]!;
+    await page
+      .locator('#causes')
+      .getByRole('link', { name: new RegExp(first.title, 'i') })
+      .first()
+      .click();
+    await expect(page).toHaveURL(`/causes/${first.slug}`);
+
+    // Next cause, five times: round the loop and back to the first page.
+    const visited = [first.slug];
+    for (let i = 1; i <= causes.length; i++) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const next = page.locator('#more-causes').getByRole('link', { name: /Next cause/ });
+      await next.click();
+      const cause = causes[i % causes.length]!;
+      await expect(page).toHaveURL(`/causes/${cause.slug}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        cause.pageTitle ?? cause.title,
+      );
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
+      await expect.poll(() => leakedScrollTriggers(page)).toBe(0);
+      visited.push(cause.slug);
+    }
+
+    // Back returns to the previous cause page.
+    await page.goBack();
+    await expect(page).toHaveURL(`/causes/${visited.at(-2)}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect.poll(() => leakedScrollTriggers(page)).toBe(0);
+
+    // The breadcrumb's Causes link goes to the homepage causes.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page
+      .getByRole('navigation', { name: /breadcrumb/i })
+      .getByRole('link', { name: 'Causes' })
+      .click();
+    await expect(page).toHaveURL('/#causes');
+    await expect(page.locator('#causes')).toBeInViewport();
+  });
+
+  test('back restores the scroll position of the previous cause page', async ({ page }) => {
+    await open(page, `/causes/${CAW.slug}`);
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.waitForTimeout(300);
+    await page
+      .locator('#more-causes')
+      .getByRole('link', { name: /Next cause/ })
+      .click();
+    await expect(page).toHaveURL(`/causes/${ACID.slug}`);
+    await page.goBack();
+    await expect(page).toHaveURL(`/causes/${CAW.slug}`);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800);
+  });
+
+  test('the header menu opens a cause page', async ({ page }) => {
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Causes' }).click();
+    await page
+      .locator('header')
+      .getByRole('link', { name: /Trafficking/ })
+      .click();
+    await expect(page).toHaveURL(`/causes/${TR.slug}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TR.pageTitle ?? TR.title);
+  });
+
+  test('search results open a cause page', async ({ page }) => {
+    await open(page, '/');
+    await page.keyboard.press('Control+k');
+    const input = page.getByRole('combobox', { name: 'Search' });
+    await input.fill('child marriage');
+    await expect(page.getByRole('option').first()).toContainText('Child Marriage');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`/causes/${CM.slug}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(CM.pageTitle ?? CM.title);
+  });
+});
+
+test.describe('old addresses move permanently to the new pages', () => {
+  for (const cause of causes) {
+    test(`${cause.legacyPath} → /causes/${cause.slug}`, async ({ request }) => {
+      const response = await request.get(cause.legacyPath!, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(new URL(response.headers().location!, 'http://x').pathname).toBe(
+        `/causes/${cause.slug}`,
+      );
+    });
+  }
+});
+
+test.describe('search engines', () => {
+  for (const cause of causes) {
+    test(`${cause.slug}: BreadcrumbList Home › Causes › page`, async ({ request }) => {
+      const html = await (await request.get(`/causes/${cause.slug}`)).text();
+      const blocks = [
+        ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ].map(
+        (m) =>
+          JSON.parse(m[1]!) as {
+            '@type'?: string;
+            itemListElement?: { name: string; item?: string; position: number }[];
+          },
+      );
+      const list = blocks.find((b) => b['@type'] === 'BreadcrumbList');
+      expect(list).toBeTruthy();
+      const items = list!.itemListElement!;
+      expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
+      expect(items[0]!.name).toBe('Home');
+      expect(items[1]!.name).toBe('Causes');
+      expect(items[2]!.item).toMatch(new RegExp(`/causes/${cause.slug}$`));
+      // The share image (the site's own) and a canonical address.
+      expect(html).toMatch(/<meta property="og:image" content="[^"]*\/opengraph-image/);
+      expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*/causes/${cause.slug}"`));
+    });
+  }
+
+  test('an unknown cause shows the not-found page, hidden from search engines', async ({
+    page,
+  }) => {
+    await open(page, '/causes/not-a-cause');
+    await expect(page.getByText(/could not be found/i).first()).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1, name: /Crimes Against Women/ })).toHaveCount(
+      0,
+    );
+  });
+});

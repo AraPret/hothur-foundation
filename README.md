@@ -61,7 +61,10 @@ pnpm dev           # http://localhost:3000
 | `pnpm analyze`                       | Explore the JavaScript bundles (Next.js analyzer)                                                                              |
 | `npx --yes @lhci/cli@0.17.0 autorun` | Lighthouse budgets from `lighthouserc.json` (build first)                                                                      |
 
-First-time e2e setup: `pnpm exec playwright install chromium`.
+First-time e2e setup: `pnpm exec playwright install chromium`. To test a production build instead,
+start it on a free port (`pnpm build && pnpm start --port 3102`) and run `E2E_PORT=3102 pnpm e2e`:
+the tests reuse a server already listening on that port. Lighthouse checks the homepage and the
+five cause pages.
 
 A Husky pre-commit hook runs ESLint `--fix` and Prettier on staged files. CI
 (`.github/workflows/ci.yml`) runs install → typecheck → contrast → lint → test → build on every push and PR, plus the e2e tests
@@ -236,6 +239,9 @@ layer; what you see is either the WebGL petal dissolve (`SlideTransitionCanvas` 
 - New photos: run `pnpm blur`. New pages: add them to `src/app/sitemap.ts`.
 - On Windows, measure Lighthouse with `--disable-gpu`: some graphics drivers add a second of fake work.
 
+How the cause pages are built (stories loaded per page, motion tokens, layout rules, redirects
+from the old addresses) is in [docs/cause-pages.md](docs/cause-pages.md).
+
 Manual checks are in [docs/qa-home.md](docs/qa-home.md); what is missing for launch is in
 [docs/launch-blockers.md](docs/launch-blockers.md).
 
@@ -305,6 +311,7 @@ src/
     hero/                 Home hero: slider, WebGL transition, progress ring, thumbnails
     three/                LazyCanvas, SceneCanvas, scenes/, shaders/ (glsl helper)
     sections/             Page sections
+    causes/               Cause pages: shared layout, hero, stats, navigation, stories/ (lazy/)
     cards/                Card components
     gallery/              Galleries / carousels
     donate/               Donation UI
@@ -321,6 +328,7 @@ src/
     seo.ts                Site metadata helpers
     fonts.ts              next/font setup (Clash Display, Inter, Fraunces)
     motion-tokens.ts      Durations, easings, spring, stagger (mirrors CSS vars)
+    structured-data.ts    schema.org JSON-LD (organisation, website, cause breadcrumbs)
   hooks/                  useReducedMotion, useIsLowEnd, useIsTouch, useInView, useMediaQuery
   content/                Typed local content (types.ts = content model; one file per collection)
   styles/globals.css      Design tokens, Tailwind theme, type scale, utilities
@@ -336,5 +344,5 @@ scripts/
   trim-logo.ts            Logo trim + favicon/icon export (`pnpm logo`)
   content-audit.ts        Open content items before launch (`pnpm content:audit`)
 studio/                   Optional Sanity Studio (standalone, Node 22.21+)
-docs/                     Project documentation (master plan, CONTENT_FIXES.md)
+docs/                     Project documentation (CONTENT_FIXES.md, cause-pages.md, launch-blockers.md)
 ```

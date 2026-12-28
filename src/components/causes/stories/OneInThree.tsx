@@ -6,7 +6,7 @@ import { PETAL_PATH } from '@/components/brand/chakra-geometry';
 import type { Stat } from '@/content/types';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
-import { duration } from '@/lib/motion-tokens';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
 /** The petal shape, cropped to itself (it points up from y −30 to −82). */
@@ -45,7 +45,7 @@ export function OneInThree({
       if (!el) return;
       return createLazyMotion(el, {
         desktop: () => {
-          const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+          const tl = gsap.timeline({ paused: true, defaults: { ease: gsapEase.easeOutExpo } });
           tl.from(el.querySelectorAll('[data-petal-shape]'), {
             opacity: 0,
             y: 12,
@@ -59,7 +59,7 @@ export function OneInThree({
             )
             .from(
               el.querySelector('[data-petal-glow]'),
-              { opacity: 0, scale: 0.6, duration: duration.cinematic, ease: 'power2.out' },
+              { opacity: 0, scale: 0.6, duration: duration.cinematic, ease: gsapEase.out },
               '<',
             );
           return whenReached(el, 'top 70%', () => tl.play());

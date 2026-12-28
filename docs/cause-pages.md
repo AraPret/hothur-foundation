@@ -8,9 +8,10 @@ and **Child Marriage**. A cause without a custom story would get the default lay
 
 | Path                                      | What it is                                                                                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/(site)/causes/[slug]/page.tsx`   | The route: static params for the five slugs, `notFound()` for others, metadata                                                        |
+| `src/app/(site)/causes/[slug]/page.tsx`   | The route: static params for the five slugs, `notFound()` for others, metadata, BreadcrumbList JSON-LD                                |
 | `src/components/causes/CausePage.tsx`     | The shared layout: hero → story → support → more causes                                                                               |
-| `src/components/causes/registry.ts`       | `CAUSE_STORIES`: the optional custom story section for each slug                                                                      |
+| `src/components/causes/registry.ts`       | `loadCauseStory(slug)`: imports the cause's custom story on demand, so each page ships only its own                                   |
+| `src/components/causes/stories/lazy/*`    | Per story, `<slug>.ts` (`next/dynamic` wrappers) over `<slug>.parts.ts`: one client chunk per cause page                              |
 | `src/components/causes/registry-data.ts`  | Presentation settings per slug (`photo`, `hero`, `heroPhoto`, `story`, `quickExit`, `contactsFirst`) and their getters, `causeHref()` |
 | `src/components/causes/CauseHero.tsx`     | Opening screen: photo backdrop, portrait beside the text, or typographic                                                              |
 | `src/components/causes/CauseStory.tsx`    | Default long-form text: every paragraph of every section                                                                              |
@@ -22,8 +23,8 @@ and **Child Marriage**. A cause without a custom story would get the default lay
 | `src/components/causes/paragraph.tsx`     | `withEmphasis()`: quiet emphasis without changing any words                                                                           |
 | `src/components/causes/PetalGlow.tsx`     | The brand's petal ring and accent glow, for causes without a suitable photograph                                                      |
 | `src/components/causes/stories/*`         | Custom story sections and their parts (topic explorer, "1 in 3" figure)                                                               |
-| `tests/unit/cause-pages.test.tsx`         | Server HTML: every paragraph and statistic, cards, metadata, loop                                                                     |
-| `tests/e2e/causes.spec.ts`                | Cards open their pages, topic explorer, reduced motion, overflow, transitions, axe                                                    |
+| `tests/unit/cause-pages.test.tsx`         | Server HTML (`prerender`, with `next/dynamic` mocked): every paragraph and statistic, cards, metadata, loop                           |
+| `tests/e2e/causes.spec.ts`                | Cards open pages, the full journey, redirects, JSON-LD, not-found, reduced motion, overflow, axe                                      |
 
 ## Content rules
 
@@ -108,13 +109,18 @@ seam where the colours already match. Heading levels: h1 in the hero, h2 per sec
 ### Adding a custom story
 
 1. Create `src/components/causes/stories/<Name>Story.tsx` taking `CauseStoryProps` (`{ cause,
-araLumiere }`: related content is fetched by the route and passed down, because the unit tests
-   render the page with `renderToString`, which cannot await inside a story).
-2. Register it in `CAUSE_STORIES` (`registry.ts`).
-3. Use `CauseStats` for the statistics, or `StatItem` to place one in any section (it carries the
+araLumiere, initiatives }`: related content is fetched by the route and passed down, so a story
+   never fetches). The story itself stays a server component.
+2. Register it in `CAUSE_STORIES` (`registry.ts`); the route renders it through `loadCauseStory()`.
+3. Import its client components (`'use client'` parts) from `stories/lazy/<slug>.ts`, never
+   directly: add them to `<slug>.parts.ts` and wrap each with `next/dynamic` in `<slug>.ts`. All
+   five pages share one route, so a direct import would ship on every cause page.
+4. Use `CauseStats` for the statistics, or `StatItem` to place one in any section (it carries the
    `data-stat` marker the tests look for), and the parts below where they fit.
-4. Extend the cause's block in `tests/unit/cause-pages.test.tsx` with what is specific to it.
-   The shared tests already check every paragraph and statistic for all five pages.
+5. Extend the cause's block in `tests/unit/cause-pages.test.tsx` with what is specific to it.
+   The shared tests already check every paragraph and statistic for all five pages. They render
+   with `prerender` (`react-dom/static`), which waits for the lazy parts; `next/dynamic` is mocked
+   with `React.lazy`, because under jsdom it would render nothing.
 
 ### Reusable parts
 
@@ -145,7 +151,7 @@ non-scaling-stroke` (Chrome then leaves the line unfinished).
 - `TrapSentence`: one sentence whose `emphasis` phrases are routes, with threads (measured from
   the words' positions, desktop only) running to its last phrase, which is set apart in warm light
   that cools as the lines close into a grid. Scrubbed; a short CSS-sticky hold on desktops at least
-  46rem tall; on phones three short lines above the phrase, nothing pinned.
+  46rem tall (none with reduced motion); on phones three short lines above the phrase, nothing pinned.
 - `WhyPoints`: a sentence with its `emphasis` phrases as points around it (three each side on
   desktops, wrapped below on phones). Pointing, focus or a tap lights the point's line and the
   word. The points are `<button aria-pressed>` only after hydration; in the server HTML they are
@@ -203,7 +209,8 @@ animate={false}`).
 
 `AcidAttackStory` splits the content by structure (`acidAttackParts()`): paragraph 1 with its
 `emphasis` (#story), the hero's figure and the statistic citing it in the dot grid (#conviction, a
-short CSS-sticky hold on desktops at least 46rem tall, none on phones), paragraph 2 with the
+short CSS-sticky hold on desktops at least 46rem tall, none on phones or with reduced motion; the
+page's one sticky part, so the recovery heading scrolls normally), paragraph 2 with the
 statistic whose value it contains and every other statistic as a plain type panel (#hidden-scale),
 the middle paragraphs beside `RecoveryLine` (#recovery), the last paragraph with `JoiningPetals`
 (#skin-banking), then Ara Lumière (#ara-lumiere, dark). Anything that does not match still appears.
@@ -258,6 +265,10 @@ the typographic hero. In Sanity the document needs the same three sections.
 
 - Reuse the primitives: `SplitHeading` (through `SectionHeading animate`), `Reveal`,
   `ImageReveal`, `Parallax`, `Counter`, plus `Section`, `SectionHeading` and `Seam`.
+- Durations and easings come from `@/lib/motion-tokens` (`duration.draw`, `duration.linger`,
+  `duration.ambient`, `gsapEase.out`, `gsapEase.drift`, `gsapEase.linear`…); new values go there,
+  and into the matching `--duration-*` property in `globals.css` (a unit test keeps them in step).
+  Scroll-scrubbed timelines keep plain numbers: there they are proportions, not seconds.
 - Import GSAP only from `@/lib/gsap`. Create tweens and ScrollTriggers only inside `useGSAP`,
   wrapped in `createResponsiveMotion`, `createLazyMotion` or `createIdleMotion` (`@/lib/motion`).
   One-off reveals use `whenReached()` with a paused tween, never ScrollTrigger's `once`.
@@ -283,7 +294,18 @@ the typographic hero. In Sanity the document needs the same three sections.
   (`--a1`, `--a2`, `ACCENT`) are for glows, edges and petals only. Run `pnpm check:contrast`.
 - Keyboard: every link reachable, visible `focus-visible` rings, focus moves to the target of an
   in-page jump.
-- Touch targets at least 44px (`min-h-11`).
+- Touch targets at least 44px (`min-h-11`, and `min-w-11` for short links such as the breadcrumb).
+- Long-form paragraphs use `text-cause-body` (18px, 20px from `md`) at most `62ch` wide; the
+  lead paragraph of a section keeps its larger size.
+- Hero titles of three words or more keep their last two words together on desktops
+  (`TitleWords` in `CauseHero`), so no single word is left on a line of its own.
+- A next/previous tile shows the cause's photo only when it is at least `TILE_MIN_WIDTH` (800px)
+  wide; a smaller photo would be upscaled, so the tile shows the petal artwork instead. A photo
+  with the face off-centre sets `image.focus` (an `object-position`).
+- `sizes` on hero photos follow the box they fill: a cropped (`object-cover`) photo needs more
+  than `100vw` (box height × aspect ratio). Only the hero photo is preloaded.
+- Reduced motion: scroll tracks that exist only for an animation collapse
+  (`motion-reduce:!min-h-0`), so there is no empty gap.
 - No sideways scrolling from 360px to 1920px: decorative art sits in sections with
   `overflow-clip` (not `hidden`, which would break `position: sticky`); long titles shrink to fit
   (`.cause-title`, from the longest word).
@@ -309,4 +331,15 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm check:contrast && pnpm build
 pnpm exec playwright test tests/e2e/causes.spec.ts tests/e2e/sections.spec.ts
 ```
 
-Then look at the page at 390, 768 and 1440px, and with reduced motion.
+Then look at the page at 360, 390, 768, 1024, 1440 and 1920px, and with reduced motion, and run
+Lighthouse on a production build (`npx --yes @lhci/cli@0.17.0 autorun`; the five cause URLs are in
+`lighthouserc.json`).
+
+## Addresses
+
+- The old Wix addresses (`legacyPath` on each cause) redirect permanently (308) to the new pages
+  (`next.config.ts`, from `src/content/causes.ts`).
+- An unknown slug renders the not-found page with `noindex`. The status code stays 200 because the
+  page streams before `notFound()` runs (documented Next.js behaviour); a hard 404 would need a
+  proxy in front of `/causes/*`.
+- `/causes` itself has no page yet (the footer and the mobile menu link to it).

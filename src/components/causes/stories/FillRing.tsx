@@ -4,6 +4,7 @@ import { useRef } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
+import { duration } from '@/lib/motion-tokens';
 import { cn } from '@/lib/utils';
 
 /**
@@ -24,7 +25,7 @@ export function FillRing({ percent, className }: { percent: number; className?: 
           const tween = gsap.from(el.querySelector('[data-ring-fill]'), {
             paused: true,
             attr: { 'stroke-dasharray': '0 100' },
-            duration: 2.2,
+            duration: duration.linger,
             ease: 'power2.inOut',
           });
           return whenReached(el, 'top 75%', () => tween.play());

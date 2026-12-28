@@ -121,11 +121,12 @@ export function DomesticViolenceStory({ cause, initiatives }: CauseStoryProps) {
               animate
             />
           </div>
-          <div className="flex flex-col gap-10 lg:col-span-8">
+          {/* Paragraphs share one rule between them rather than two rules with a gap. */}
+          <div className="flex flex-col lg:col-span-8 [&>*+*>[data-line=top]]:hidden">
             {hidden.map((paragraph, i) => (
               <OpeningLines key={i}>
                 <Reveal y={12} start="top 85%">
-                  <p className="max-w-[62ch] text-body-l text-fg/90 md:text-[1.25rem] md:leading-[1.65]">
+                  <p className="max-w-[62ch] text-cause-body text-fg/90">
                     {withEmphasis(paragraph.text, paragraph.emphasis)}
                   </p>
                 </Reveal>
@@ -150,7 +151,7 @@ export function DomesticViolenceStory({ cause, initiatives }: CauseStoryProps) {
           </div>
           {numbers && (
             <Reveal y={16} className="lg:col-span-7">
-              <p className="max-w-[62ch] text-body-l text-fg/90 md:text-[1.25rem] md:leading-[1.65]">
+              <p className="max-w-[62ch] text-cause-body text-fg/90">
                 {withEmphasis(numbers.text, numbers.emphasis)}
               </p>
             </Reveal>
@@ -205,7 +206,7 @@ export function DomesticViolenceStory({ cause, initiatives }: CauseStoryProps) {
                   >
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <p className="text-body-l text-fg/90 md:text-[1.1875rem] md:leading-[1.65]">
+                  <p className="text-cause-body text-fg/90">
                     {withEmphasis(paragraph.text, paragraph.emphasis)}
                   </p>
                 </li>

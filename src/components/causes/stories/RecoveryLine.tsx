@@ -7,6 +7,7 @@ import { createLazyMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { ACCENT } from '../accent';
+import { gsapEase } from '@/lib/motion-tokens';
 
 /**
  * Text beside a thin line that draws downwards as it is read, from muted violet to warm saffron:
@@ -29,11 +30,11 @@ export function RecoveryLine({ children, className }: { children: ReactNode; cla
           tl.fromTo(
             el.querySelector('[data-line-fill]'),
             { scaleY: 0 },
-            { scaleY: 1, ease: 'none', duration: 1 },
+            { scaleY: 1, ease: gsapEase.linear, duration: 1 },
           ).fromTo(
             el.querySelector('[data-line-end]'),
             { opacity: 0, scale: 0.4 },
-            { opacity: 1, scale: 1, ease: 'none', duration: 0.12 },
+            { opacity: 1, scale: 1, ease: gsapEase.linear, duration: 0.12 },
             '>-0.08',
           );
         },

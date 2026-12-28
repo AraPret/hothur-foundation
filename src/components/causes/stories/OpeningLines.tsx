@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 /**
  * Text between two thin lines that start close together and short, then slowly open outward
@@ -25,7 +26,7 @@ export function OpeningLines({ children, className }: { children: ReactNode; cla
           const bottom = el.querySelector('[data-line="bottom"]');
           const tl = gsap.timeline({
             paused: true,
-            defaults: { duration: 2.6, ease: 'sine.inOut' },
+            defaults: { duration: duration.ambient, ease: gsapEase.drift },
           });
           tl.from([top, bottom], { scaleX: 0.18, opacity: 0.4 }, 0)
             .from(top, { y: 28 }, 0)

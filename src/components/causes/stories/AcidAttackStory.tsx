@@ -109,7 +109,7 @@ export function AcidAttackStory({ cause, araLumiere }: CauseStoryProps) {
         <>
           <Section id="conviction" theme="dark" aria-labelledby="conviction-heading">
             {/* Desktop with room to spare: the grid holds still for about half a screen. */}
-            <div className="lg:[@media(min-height:46rem)]:min-h-[150svh]">
+            <div className="motion-reduce:!min-h-0 lg:[@media(min-height:46rem)]:min-h-[150svh]">
               <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-10 lg:[@media(min-height:46rem)]:sticky lg:[@media(min-height:46rem)]:top-[calc(var(--header-visible-h)+2.5rem)]">
                 <div className="lg:col-span-5 lg:row-start-1">
                   <SectionHeading
@@ -163,7 +163,7 @@ export function AcidAttackStory({ cause, araLumiere }: CauseStoryProps) {
         <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:items-start lg:gap-16">
           {scale && (
             <Reveal y={16} className="lg:col-span-7">
-              <p className="max-w-[62ch] text-body-l text-fg/90 md:text-[1.25rem] md:leading-[1.65]">
+              <p className="max-w-[62ch] text-cause-body text-fg/90">
                 {withEmphasis(scale, emphasis)}
               </p>
             </Reveal>
@@ -196,15 +196,13 @@ export function AcidAttackStory({ cause, araLumiere }: CauseStoryProps) {
       <Section id="recovery" theme="dark" aria-labelledby="recovery-heading">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-[calc(var(--header-visible-h)+3rem)]">
-              <SectionHeading
-                id="recovery-heading"
-                eyebrow="Recovery"
-                title="The road to recovery"
-                size="h1"
-                animate
-              />
-            </div>
+            <SectionHeading
+              id="recovery-heading"
+              eyebrow="Recovery"
+              title="The road to recovery"
+              size="h1"
+              animate
+            />
           </div>
           <RecoveryLine className="lg:col-span-8">
             {recovery.map((text, i) => (
@@ -213,7 +211,7 @@ export function AcidAttackStory({ cause, araLumiere }: CauseStoryProps) {
                   className={cn(
                     i === 0
                       ? 'text-[1.25rem] leading-[1.6] text-fg md:text-[1.375rem]'
-                      : 'text-body-l text-fg/85',
+                      : 'text-cause-body text-fg/85',
                   )}
                 >
                   {withEmphasis(text, emphasis)}

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { ACCENT } from '../accent';
 import { cutAtPhrases } from './trafficking-parts';
 import { relative, useMeasured } from './useMeasured';
+import { gsapEase } from '@/lib/motion-tokens';
 
 const WARM = ACCENT.saffron[0];
 const COOL = ACCENT.chakra[1];
@@ -124,7 +125,7 @@ export function TrapSentence({
           if (threads.length === 0) return; // not measured yet
           const tall = window.matchMedia(TALL).matches;
           const tl = gsap.timeline({
-            defaults: { ease: 'none' },
+            defaults: { ease: gsapEase.linear },
             scrollTrigger: {
               trigger: track.current,
               start: tall ? 'top 15%' : 'top 70%',
@@ -147,7 +148,7 @@ export function TrapSentence({
         mobile: () => {
           const lines = el.querySelectorAll('[data-connector-line]');
           const tl = gsap.timeline({
-            defaults: { ease: 'none' },
+            defaults: { ease: gsapEase.linear },
             scrollTrigger: {
               trigger: el.querySelector('[data-trap-sentence]'),
               start: 'top 75%',
@@ -172,7 +173,10 @@ export function TrapSentence({
     <div
       ref={track}
       data-trap-track=""
-      className={cn('lg:[@media(min-height:46rem)]:min-h-[170svh]', className)}
+      className={cn(
+        'motion-reduce:!min-h-0 lg:[@media(min-height:46rem)]:min-h-[170svh]',
+        className,
+      )}
     >
       <div
         ref={stage}

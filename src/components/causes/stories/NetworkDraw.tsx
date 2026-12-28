@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
+import { duration } from '@/lib/motion-tokens';
 
 /**
  * Draws a LineNetwork's `[data-network-line]` paths on once, a few at a time, as it is reached
@@ -26,7 +27,7 @@ export function NetworkDraw({ children, className }: { children: ReactNode; clas
           const tween = gsap.from(lines, {
             paused: true,
             drawSVG: 0,
-            duration: 1.4,
+            duration: duration.draw,
             ease: 'power2.inOut',
             stagger: { amount: 1.2, from: 'random' },
           });

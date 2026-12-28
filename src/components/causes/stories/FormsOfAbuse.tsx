@@ -7,6 +7,7 @@ import { createLazyMotion, MOTION_QUERIES } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { withEmphasis } from '../paragraph';
+import { gsapEase } from '@/lib/motion-tokens';
 
 /**
  * A paragraph beside its own `emphasis` words set large (Domestic Violence: "emotional, mental,
@@ -69,7 +70,7 @@ export function FormsOfAbuse({
               {
                 opacity: 1,
                 filter: 'blur(0px)',
-                ease: 'none',
+                ease: gsapEase.linear,
                 scrollTrigger: { trigger: word, start: 'top 88%', end: 'top 62%', scrub: 0.8 },
               },
             );

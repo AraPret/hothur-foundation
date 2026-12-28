@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { alt as ogAlt, contentType as ogType, size as ogSize } from '@/app/opengraph-image';
+
 import { CausePage } from '@/components/causes/CausePage';
 import { loadCauseStory } from '@/components/causes/registry';
 import { causeHref, causePageTitle } from '@/components/causes/registry-data';
@@ -39,6 +41,8 @@ export async function generateMetadata({ params }: PageProps<'/causes/[slug]'>):
       url,
       title,
       description: cause.blurb,
+      // Named explicitly: replacing `openGraph` here drops the inherited file-based image.
+      images: [{ url: '/opengraph-image', ...ogSize, alt: ogAlt, type: ogType }],
     },
   };
 }

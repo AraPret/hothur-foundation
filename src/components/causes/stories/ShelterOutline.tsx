@@ -7,6 +7,7 @@ import { PETAL_PATH, PETALS } from '@/components/brand/chakra-geometry';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 /**
  * A simple shelter: a roof and walls drawn in one thin line around the brand's cupped hands, which
@@ -34,13 +35,13 @@ export function ShelterOutline({
           const tl = gsap.timeline({ paused: true });
           tl.from(el.querySelectorAll('[data-shelter-line]'), {
             strokeDashoffset: 1,
-            duration: 2.4,
-            ease: 'sine.inOut',
+            duration: duration.linger,
+            ease: gsapEase.drift,
             stagger: 0.3,
           })
             .from(
               el.querySelectorAll('[data-shelter-hand]'),
-              { strokeDashoffset: 1, duration: 1.8, ease: 'sine.inOut' },
+              { strokeDashoffset: 1, duration: duration.linger, ease: gsapEase.drift },
               '-=1.2',
             )
             .from(
@@ -49,14 +50,14 @@ export function ShelterOutline({
                 opacity: 0,
                 scale: 0.85,
                 transformOrigin: '50% 50%',
-                duration: 1.4,
+                duration: duration.draw,
                 ease: 'sine.out',
               },
               '-=0.6',
             )
             .from(
               el.querySelectorAll('[data-shelter-marker]'),
-              { opacity: 0, y: 10, duration: 1, ease: 'power2.out', stagger: 0.25 },
+              { opacity: 0, y: 10, duration: 1, ease: gsapEase.out, stagger: 0.25 },
               '-=0.4',
             );
           return whenReached(el, 'top 75%', () => tl.play());

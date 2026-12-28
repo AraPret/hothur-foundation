@@ -41,7 +41,7 @@ export function CauseStory({
           </div>
         </div>
 
-        <div className="flex max-w-[66ch] flex-col gap-14 lg:col-span-8 lg:col-start-5">
+        <div className="flex max-w-[62ch] flex-col gap-14 lg:col-span-8 lg:col-start-5">
           {sections.map((section, s) => (
             <div key={section.heading ?? s} className="flex flex-col gap-6">
               {section.heading && (
@@ -56,7 +56,7 @@ export function CauseStory({
                       // The opening paragraph leads, a step larger.
                       s === 0 && p === 0
                         ? 'text-[1.25rem] leading-[1.6] text-fg md:text-[1.375rem]'
-                        : 'text-body-l text-fg/85',
+                        : 'text-cause-body text-fg/85',
                     )}
                   >
                     {withEmphasis(paragraph, section.emphasis)}

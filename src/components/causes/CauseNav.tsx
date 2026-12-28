@@ -12,6 +12,12 @@ import { accentStyle, causeNumber } from './accent';
 import { AccentGlow, PetalRing } from './PetalGlow';
 import { causeHasPhoto, causeHref } from './registry-data';
 
+/**
+ * The narrowest photo a tile shows (it fills a tile up to ~580px wide, twice that on sharp screens).
+ * A smaller file (Trafficking's is 448px) would be blurred, so its tile gets the petal artwork.
+ */
+const TILE_MIN_WIDTH = 800;
+
 /** The causes before and after `slug`, looping (the last one's next is the first). */
 export function neighbours(causes: Cause[], slug: Cause['slug']) {
   const i = causes.findIndex((c) => c.slug === slug);
@@ -43,14 +49,16 @@ function Tile({
         next && 'md:items-end md:text-right',
       )}
     >
-      {causeHasPhoto(cause) ? (
+      {causeHasPhoto(cause) && (cause.image.width ?? TILE_MIN_WIDTH) >= TILE_MIN_WIDTH ? (
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <Image
             src={cause.image.src}
             alt=""
             {...blurProps(cause.image)}
             fill
-            sizes="(min-width: 768px) 50vw, 100vw"
+            // The tile is cropped to cover a wider, shorter box than the photo on phones and tablets.
+            sizes="(min-width: 1024px) 50vw, (min-width: 768px) 75vw, 130vw"
+            style={cause.image.focus ? { objectPosition: cause.image.focus } : undefined}
             className="object-cover object-top brightness-[0.75] grayscale-[0.25] transition-[scale,filter] duration-700 ease-out-expo group-hover/tile:scale-[1.04] group-hover/tile:brightness-90 motion-reduce:transition-none"
           />
           <div className="absolute inset-0 bg-[linear-gradient(to_top,#070B1F_0%,rgb(7_11_31/0.85)_35%,rgb(7_11_31/0.2)_100%)]" />

@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 const R = 44;
 
@@ -42,8 +43,8 @@ export function FractionCircle({
           const tween = gsap.from(svg.querySelectorAll('[data-fraction-filled]'), {
             paused: true,
             opacity: 0,
-            duration: 1.4,
-            ease: 'power2.out',
+            duration: duration.draw,
+            ease: gsapEase.out,
             clearProps: 'opacity',
           });
           return whenReached(svg, 'top 75%', () => tween.play());

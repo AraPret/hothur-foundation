@@ -41,7 +41,7 @@ export function CrimeAgainstWomenStory({ cause }: CauseStoryProps) {
         className={
           i === 0
             ? 'text-[1.25rem] leading-[1.6] text-fg md:text-[1.375rem]'
-            : 'text-body-l text-fg/85'
+            : 'text-cause-body text-fg/85'
         }
       >
         {withEmphasis(text, intro?.emphasis)}
@@ -61,7 +61,7 @@ export function CrimeAgainstWomenStory({ cause }: CauseStoryProps) {
           animate
         />
         <div className="mt-12 grid gap-12 md:mt-16 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-6">
-          <div className="flex max-w-[66ch] flex-col gap-6 lg:col-span-7">
+          <div className="flex max-w-[62ch] flex-col gap-6 lg:col-span-7">
             {before.map(paragraph)}
           </div>
           {figureAt !== -1 && (
@@ -72,7 +72,7 @@ export function CrimeAgainstWomenStory({ cause }: CauseStoryProps) {
             </div>
           )}
           {after.length > 0 && (
-            <div className="flex max-w-[66ch] flex-col gap-6 lg:col-span-7">
+            <div className="flex max-w-[62ch] flex-col gap-6 lg:col-span-7">
               {after.map((text, i) => paragraph(text, before.length + i))}
             </div>
           )}

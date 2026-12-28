@@ -4,6 +4,7 @@ import { useRef } from 'react';
 
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createResponsiveMotion } from '@/lib/motion';
+import { gsapEase } from '@/lib/motion-tokens';
 
 /**
  * A slim reading-progress bar under the header (it follows the header up when that hides), in the
@@ -25,7 +26,7 @@ export function CauseProgress() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            ease: 'none',
+            ease: gsapEase.linear,
             scrollTrigger: { trigger: page, start: 'top top', end: 'bottom bottom', scrub: true },
           },
         );

@@ -74,7 +74,7 @@ export function CauseHero(props: CauseHeroProps) {
               preload
               fetchPriority="high"
               sizes="100vw"
-              quality={85}
+              quality={90}
               className="object-cover object-[70%_30%] brightness-[0.8] grayscale-[0.2] lg:object-[right_30%]"
               style={cause.image.focus ? { objectPosition: cause.image.focus } : undefined}
             />
@@ -104,6 +104,21 @@ export function CauseHero(props: CauseHeroProps) {
   );
 }
 
+/**
+ * The title's words, the last two kept together from 1024px up ("Crimes / Against Women", never a
+ * last word alone). On phones each long word takes its own line anyway. The text is unchanged.
+ */
+function TitleWords({ title }: { title: string }) {
+  const words = title.split(/\s+/);
+  if (words.length < 3) return title;
+  return (
+    <>
+      {words.slice(0, -2).join(' ')}{' '}
+      <span className="lg:whitespace-nowrap">{words.slice(-2).join(' ')}</span>
+    </>
+  );
+}
+
 /** Breadcrumb, number, h1, blurb, headline statistic and scroll cue: the same in every layout. */
 function HeroText({
   cause,
@@ -119,14 +134,14 @@ function HeroText({
   return (
     <>
       <CauseHeroMotion
-        className={cn('flex max-w-4xl flex-col items-start gap-6 md:gap-8', className)}
+        className={cn('flex max-w-5xl flex-col items-start gap-6 md:gap-8', className)}
       >
         <nav aria-label="Breadcrumb" data-rise="">
           <ol className="flex flex-wrap items-center text-small text-fg-muted">
             <li className="flex items-center">
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center rounded-md hover:text-fg focus-visible:outline-2 focus-visible:outline-chakra"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md hover:text-fg focus-visible:outline-2 focus-visible:outline-chakra"
               >
                 Home
               </Link>
@@ -137,7 +152,7 @@ function HeroText({
             <li>
               <Link
                 href="/#causes"
-                className="inline-flex min-h-11 items-center rounded-md hover:text-fg focus-visible:outline-2 focus-visible:outline-chakra"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md hover:text-fg focus-visible:outline-2 focus-visible:outline-chakra"
               >
                 Causes
               </Link>
@@ -163,7 +178,7 @@ function HeroText({
           className="cause-title"
           style={{ '--longest': longest } as CSSProperties}
         >
-          {title}
+          <TitleWords title={title} />
         </h1>
 
         <p data-rise="" className="max-w-2xl text-body-l text-fg/85 md:text-[1.25rem]">
@@ -251,8 +266,8 @@ function PortraitHero(props: CauseHeroProps) {
                 fill
                 preload
                 fetchPriority="high"
-                sizes="(min-width: 1024px) 34vw, (min-width: 640px) 20rem, 17rem"
-                quality={85}
+                sizes={`(min-width: 1024px) min(${Math.round(72 * portraitShare(image))}vh, ${(46 * portraitShare(image)).toFixed(1)}rem), (min-width: 640px) 20rem, 17rem`}
+                quality={90}
                 className="object-cover"
               />
             </div>
@@ -303,8 +318,8 @@ function FramedHero(props: CauseHeroProps) {
           fill
           preload
           fetchPriority="high"
-          sizes="100vw"
-          quality={85}
+          sizes="(min-width: 1280px) 100vw, (min-width: 768px) 120vw, 165vw"
+          quality={75}
           className="object-cover object-[var(--focus-m)] brightness-[0.85] grayscale xl:object-[var(--focus-d)]"
           style={focus}
         />
@@ -327,6 +342,10 @@ function FramedHero(props: CauseHeroProps) {
     </Section>
   );
 }
+
+/** Width as a share of height (the portrait frame is sized by its height on desktops). */
+const portraitShare = (image: Cause['image']) =>
+  image.width && image.height ? image.width / image.height : 2 / 3;
 
 /** The widest the inset photo is ever shown, in CSS px, when the file's own width is not known. */
 const INSET_MAX = 448;
@@ -461,7 +480,7 @@ function FrameHero(props: CauseHeroProps) {
                 preload
                 fetchPriority="high"
                 sizes={`(min-width: 1024px) min(40vw, ${width}px), calc(100vw - 2rem)`}
-                quality={85}
+                quality={90}
                 className="block h-auto w-full"
               />
             </div>

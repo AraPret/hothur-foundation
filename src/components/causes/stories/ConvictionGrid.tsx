@@ -5,6 +5,7 @@ import { useId, useRef, type PointerEvent } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 const CELL = 10;
 const RADIUS = 2.7;
@@ -70,7 +71,7 @@ export function ConvictionGrid({
             scale: 0.2,
             transformOrigin: '50% 50%',
             duration: 0.6,
-            ease: 'power2.out',
+            ease: gsapEase.out,
             stagger: { grid: [rows, cols], from: 'start', amount: 1.1 },
             clearProps: 'opacity,transform',
           })
@@ -91,8 +92,8 @@ export function ConvictionGrid({
                 opacity: 0,
                 scale: 0.3,
                 transformOrigin: '50% 50%',
-                duration: 1.4,
-                ease: 'power2.out',
+                duration: duration.draw,
+                ease: gsapEase.out,
               },
               '<0.3',
             );

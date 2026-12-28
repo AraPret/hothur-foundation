@@ -76,7 +76,9 @@ test.describe('motion system', () => {
       timeout: 5000,
     });
 
-    expect(await liveScrollTriggers(page)).toBeGreaterThan(0);
+    // GSAP is loaded (-1 means no handle). Reveals and counters start from an IntersectionObserver
+    // (whenReached), so once they have played no ScrollTrigger needs to stay alive here.
+    expect(await liveScrollTriggers(page)).toBeGreaterThanOrEqual(0);
 
     // The 3D scene mounts a canvas when it comes into view (unless the device is detected low-end).
     const stage = page.locator('[data-lazy-canvas]');

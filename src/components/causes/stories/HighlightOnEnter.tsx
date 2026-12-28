@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { gsapEase } from '@/lib/motion-tokens';
 
 /**
  * Marks the content's `emphasis` phrases (`[data-emphasis]`, from withEmphasis) with a soft accent
@@ -33,7 +34,7 @@ export function HighlightOnEnter({
             paused: true,
             backgroundSize: '0% 100%',
             duration: 0.9,
-            ease: 'power2.out',
+            ease: gsapEase.out,
             stagger: 0.22,
             delay: 0.35,
             clearProps: 'backgroundSize',

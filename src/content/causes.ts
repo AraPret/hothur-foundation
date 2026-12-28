@@ -174,12 +174,16 @@ export const causes: Cause[] = [
     needsVerification: true,
     note: 'Paragraph 2 says “no law has been passed to protect these victims or against the perpetrator”. Awaiting review by the Foundation: keep the sentence as written until they confirm or correct it.',
     cta: { label: 'Support Us', href: '/causes/acid-attack' },
-    image: wix(
-      '1605db_f37d7df0285043e4a21428672f258d56~mv2.jpg',
-      'Black-and-white portrait of an acid attack survivor in a white kurta, eyes closed, with scarring across her face and neck',
-      [1066, 1600],
-      false,
-    ),
+    image: {
+      ...wix(
+        '1605db_f37d7df0285043e4a21428672f258d56~mv2.jpg',
+        'Black-and-white portrait of an acid attack survivor in a white kurta, eyes closed, with scarring across her face and neck',
+        [1066, 1600],
+        false,
+      ),
+      // Her face is in the upper third: where a crop (the navigation tiles) must keep in frame.
+      focus: '50% 28%',
+    },
     legacyPath: '/about-3',
   },
   {

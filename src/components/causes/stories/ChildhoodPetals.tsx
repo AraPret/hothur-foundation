@@ -8,6 +8,7 @@ import { createLazyMotion, whenReached } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import type { Petal } from './child-marriage-parts';
+import { duration, gsapEase } from '@/lib/motion-tokens';
 
 /**
  * The things a child loses, from the content's `emphasis`, each a petal with its word below. A
@@ -45,7 +46,7 @@ export function ChildhoodPetals({
                 opacity: 0.38,
                 scale: 0.94,
                 transformOrigin: '50% 100%',
-                ease: 'none',
+                ease: gsapEase.linear,
                 stagger: 0.08,
                 scrollTrigger: { trigger: list, start: 'top 35%', end: 'bottom top', scrub: 0.6 },
               },
@@ -57,8 +58,8 @@ export function ChildhoodPetals({
             opacity: 0.38,
             scale: 0.94,
             transformOrigin: '50% 100%',
-            duration: 1.4,
-            ease: 'power2.out',
+            duration: duration.draw,
+            ease: gsapEase.out,
             stagger: 0.12,
             clearProps: 'opacity,transform',
           });
